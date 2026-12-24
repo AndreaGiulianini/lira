@@ -259,9 +259,9 @@ AUDIO_NOTES = [
     "sound card's capacitors are charged slowly. A hard switch-on would dip VBUS enough to reset the hub (CH334 datasheet "
     "6.1). A ferrite bead each for the codec's analog and digital supply and for the amplifier.",
     "Headphones: a PAM8908 amplifier with its own negative supply after LOL / LOR: outputs at 0 V, no coupling capacitors, "
-    "61 mW into 32 ohm, THD+N 0.03 %. Gain 0 dB, -6 dB with JP3 closed (very sensitive earphones). Inputs single-ended "
-    "through 1 uF (8 Hz). EN from GPIO1 through 22k: on 0.2 s after the supply, off in USB suspend and, when the cable "
-    "is pulled, before the codec loses its supply (no click).",
+    "31 mW into 32 ohm with this codec, THD+N 0.03 %. Gain 0 dB, -6 dB with JP3 closed (very sensitive earphones). Inputs "
+    "single-ended through 1 uF (8 Hz). EN from GPIO1 through 22k: on 0.2 s after the supply, off in USB suspend and, when "
+    "the cable is pulled, before the codec loses its supply (no click).",
     "Microphone: 3 V bias through 1.2k + 2.2k for phone headsets (Android: 1.8-2.9 V through 2.2k); 1k in series before "
     "MICIN against the step when a plug goes in; 2 x 100 nF into MICIN's 10k (corner at 72 Hz).",
     "No X5R / X7R capacitor where the typing could reach the microphone: those ceramics are piezoelectric and turn the "
@@ -338,7 +338,7 @@ def audio():
         tantalum("C122", "LOBS", "line-out bias: tantalum, not a (microphonic) ceramic"),
         # --- headphone amplifier (PAM8908: outputs at 0 V, no coupling capacitors)
         Part("U7", "PAM8908", "Package_DFN_QFN:WQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm", amp, LCSC["pam8908"],
-             "lira:PAM8908", note="headphone amplifier, 61 mW into 32 ohm; gain 0 dB, -6 dB with JP3 closed"),
+             "lira:PAM8908", note="headphone amplifier, 31 mW into 32 ohm; gain 0 dB, -6 dB with JP3 closed"),
         bead("L105", LCSC["bead"], "AUD_5V", "AMP_5V", "amplifier supply filter (HPL2 passes under it)"),
         c0603("C123", "1uF", LCSC["c1u"], "LOL", "AMP_INL", "left input coupling (19.8k: 8 Hz); LOR passes under it"),
         c0603("C126", "1uF", LCSC["c1u"], "LOR", "AMP_INR", "right input coupling"),

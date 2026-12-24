@@ -9,7 +9,7 @@ BLENDER ?= /Applications/Blender.app/Contents/MacOS/Blender
 RENDER_SAMPLES ?= 128
 RENDER_SCALE ?= 100
 PY    := .venv/bin/python
-# Fixed build timestamp (NEUTRAL_DATE 00:00:00) so a rebuild from the same sources is byte-identical;
+# Fixed build timestamp (NEUTRAL_DATE 00:00:00), so a rebuild does not change every file just for its date;
 # see sanitize.py.
 NEUTRAL_DATE ?= 2026-12-24
 # every recipe runs with pipefail, so a script that fails behind `| grep` still stops make (set in SHELL: the make 3.81
@@ -131,7 +131,7 @@ review: $(PCB).kicad_pcb $(JACK_MODEL)
 	KCLI=$(KCLI) python3 pcb/review_package.py
 
 # copy the finished files into ../production/ with readable names, plus its README, then pin the build
-# timestamps for a reproducible result (see sanitize.py)
+# timestamps (see sanitize.py)
 publish:
 	python3 publish.py
 	NEUTRAL_DATE=$(NEUTRAL_DATE) python3 sanitize.py --mtime ../production

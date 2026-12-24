@@ -1782,7 +1782,7 @@
    "footprint": "Package_DFN_QFN:WQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm",
    "lcsc": "C33233",
    "dnp": false,
-   "note": "headphone amplifier, 61 mW into 32 ohm; gain 0 dB, -6 dB with JP3 closed",
+   "note": "headphone amplifier, 31 mW into 32 ohm; gain 0 dB, -6 dB with JP3 closed",
    "pins": {
     "1": {
      "name": "INL-",
@@ -6748,7 +6748,7 @@
   "The sound card's 5 V is on GPIO0 (100k pull-down at the switch), the headphone amplifier's enable on GPIO1 (1M pull-down): both off until the firmware runs. It turns the sound card on when the host has configured the keyboard, the amplifier 0.2 s later, the amplifier off in USB suspend and as soon as VBUS starts to fall.",
   "Codec: C-Media HS-100B, the headset chip of the CM108 family (crystal-free, 16 bit, DAC THD+N -72 dB, SNR 93 dB; ADC THD+N -84 dB, SNR 90 dB). MODE to ground: headset mode; PWRSEL and MSEL to its own 3.3 V (DREG33): 100 mA bus power, sidetone mixer on. The three have no internal pull, so they are tied directly. Unused pins are left open.",
   "Supply: VBUS through a TPS22919 load switch (soft start 1.3 ms, output discharge) to AUD_5V, ON from GPIO0: the sound card's capacitors are charged slowly. A hard switch-on would dip VBUS enough to reset the hub (CH334 datasheet 6.1). A ferrite bead each for the codec's analog and digital supply and for the amplifier.",
-  "Headphones: a PAM8908 amplifier with its own negative supply after LOL / LOR: outputs at 0 V, no coupling capacitors, 61 mW into 32 ohm, THD+N 0.03 %. Gain 0 dB, -6 dB with JP3 closed (very sensitive earphones). Inputs single-ended through 1 uF (8 Hz). EN from GPIO1 through 22k: on 0.2 s after the supply, off in USB suspend and, when the cable is pulled, before the codec loses its supply (no click).",
+  "Headphones: a PAM8908 amplifier with its own negative supply after LOL / LOR: outputs at 0 V, no coupling capacitors, 31 mW into 32 ohm with this codec, THD+N 0.03 %. Gain 0 dB, -6 dB with JP3 closed (very sensitive earphones). Inputs single-ended through 1 uF (8 Hz). EN from GPIO1 through 22k: on 0.2 s after the supply, off in USB suspend and, when the cable is pulled, before the codec loses its supply (no click).",
   "Microphone: 3 V bias through 1.2k + 2.2k for phone headsets (Android: 1.8-2.9 V through 2.2k); 1k in series before MICIN against the step when a plug goes in; 2 x 100 nF into MICIN's 10k (corner at 72 Hz).",
   "No X5R / X7R capacitor where the typing could reach the microphone: those ceramics are piezoelectric and turn the shock of a keystroke into millivolts. The microphone's bias (C127), the codec's reference (C121) and the line-out bias (C122) are tantalum, the two microphone coupling capacitors (C129, C141) are C0G.",
   "D105-D107 are bidirectional ESD clamps (PESD5V0S1BA) on the jack's left, right and microphone contacts, between the jack and the ferrites: the headphone outputs swing below ground, so the clamp must be bidirectional."

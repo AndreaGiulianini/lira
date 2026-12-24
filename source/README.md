@@ -21,8 +21,9 @@ make firmware                 # RMK firmware (.uf2)
 make renders                  # Blender Cycles renders of the keyboard + KiCad pictures of the PCB
 make review                   # images + files + posts for a human design review (../production/review/, local: not in git)
 make publish                  # copies the finished files into ../production/ and writes its README
-make sanitize                 # pins the build timestamps for reproducible output
+make sanitize                 # pins the build timestamps, so a rebuild does not change every file just for its date
 make commit m="..."           # commits everything (the build files keep their fixed timestamps)
+make clean                    # deletes build/: the next make all starts from scratch
 ```
 
 Intermediate files live in `build/`; the finished ones are copied into `../production/`
@@ -70,10 +71,10 @@ RENDER_SAMPLES=16` for a quick draft). A full set takes about 10 minutes on an M
 | `case/deskmat.py` | The desk mat's print: a technical drawing of the keyboard (dimensions, Cherry rows, MX cut-out, key matrix) |
 | `case/fetch_assets.py` | Downloads the desk's oak texture and the potted plant from Poly Haven (CC0) into `assets/`, once |
 | `firmware/gen_firmware.py` | RMK's `keyboard.toml` and `vial.json` (pins from the PCB, layout from `layout.py`, default keymap) |
-| `firmware/patch_rmk.py` | RMK 0.9.0 with the two changes this board needs, explained in the file: the matrix waits for its long rows to settle, and the keyboard asks the computer for 100 mA |
+| `firmware/patch_rmk.py` | RMK 0.9.0 with the three changes this board needs, explained in the file: the matrix waits for its long rows to settle, both after each column and after waking on a key, and the keyboard asks the computer for 100 mA |
 | `firmware/rmk/` | RMK project for the RP2040 (no bootloader to add: the RP2040's boot ROM takes the `.uf2` over USB) |
 | `publish.py` | Copies the finished files into `../production/` and writes its README |
-| `sanitize.py` | Pins the build timestamps in `build/` and `../production/` to a fixed instant so a rebuild from the same sources is byte-identical (run by `make publish`) |
+| `sanitize.py` | Pins the build timestamps in `build/` and `../production/` to a fixed instant, so a rebuild does not change every file just for its date (run by `make publish`). The board, the schematic and the gerbers still get different bytes each time, because KiCad gives every object a random ID: the design in them is the same |
 | `lib/` | Footprints and 3D models: [kiswitch](https://github.com/kiswitch/kiswitch) (CC-BY-SA 4.0; the hotswap socket and stabilizer models in `lib/3dmodels/`, found through `KICAD6_3RD_PARTY`) and components from LCSC |
 | `tools/` | [KeyV2](https://github.com/rsheldiii/KeyV2) (GPL-3.0, parametric keycaps, pinned commit 19f0d2f) |
 | `assets/` | Poly Haven CC0 assets of the desk scene (downloaded by `case/fetch_assets.py`) |

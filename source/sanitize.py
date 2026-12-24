@@ -1,8 +1,8 @@
-"""Make the generated files reproducible: pin every build timestamp to a fixed instant.
+"""Pin every build timestamp in the generated files to a fixed instant.
 
 The exporters used here (KiCad's ERC/DRC/plot/gerber writers, OpenCASCADE's STEP writer, zip) stamp the
-current wall clock into their output, so building the same sources twice produces different bytes. This
-step rewrites the known timestamp fields to NEUTRAL_DATE at 00:00:00, so a rebuild is byte-identical:
+current wall clock into their output, so every rebuild would change every file just for its date. This
+step rewrites the known timestamp fields to NEUTRAL_DATE at 00:00:00:
 
   * ISO 8601 date-times       YYYY-MM-DDTHH:MM:SS / YYYY-MM-DD HH:MM:SS   (ERC, gerbers, STEP, SVG)
   * PDF /CreationDate         D:YYYY:MM:DD:HH:MM:SS
@@ -10,7 +10,8 @@ step rewrites the known timestamp fields to NEUTRAL_DATE at 00:00:00, so a rebui
   * KiCad title-block date    (date "YYYY-MM-DD")
 
 Zip entries get a fixed entry time as well. Every replacement keeps the original length, so PDF
-cross-reference tables and binary layouts stay valid.
+cross-reference tables and binary layouts stay valid. The board, the schematic and the gerbers still get
+different bytes each time, because KiCad gives every object a random ID: the design in them is the same.
 
     python3 sanitize.py [--mtime] [root ...]      # default roots: build ../production
 """

@@ -23,7 +23,7 @@ part has to hold the PCB flat.
 | Keys | 57 hot-swap MX switches, 4 rows × 17 columns, one diode each |
 | Microcontroller | Raspberry Pi **RP2040** with a 16 MB QSPI flash. It is programmed over USB from its boot ROM: no probe, no bootloader to flash |
 | USB | one USB-C cable into a **CH334P** hub: the computer sees a keyboard and a USB headset, with no drivers to install |
-| Sound card | C-Media **HS-100B** headset codec (DAC THD+N −72 dB, SNR 93 dB) and **PAM8908** headphone amplifier (THD+N 0.03 %, 61 mW into 32 Ω), 3.5 mm CTIA jack. Off until the computer has set the keyboard up, silent before the cable is fully out |
+| Sound card | C-Media **HS-100B** headset codec (DAC THD+N −72 dB, SNR 93 dB) and **PAM8908** headphone amplifier (THD+N 0.03 %; 31 mW into 32 Ω with this codec), 3.5 mm CTIA jack. Off until the computer has set the keyboard up, silent before the cable is fully out |
 | Power | the cable alone |
 | PCB | 334.6 × 100.2 mm, **2 layers**, all the parts on the bottom side. Every track is designed, none is autorouted: the signals run on the bottom, over a ground plane on top that only the four matrix rows and five short links cut |
 | Cost | about $12 of parts per board at JLCPCB's unit prices (December 2026), before the boards, the assembly and its fee per extended part |
