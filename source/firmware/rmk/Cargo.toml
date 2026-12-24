@@ -33,7 +33,7 @@ defmt = "1"
 defmt-rtt = "1"
 panic-probe = { version = "1", features = ["print-defmt"] }
 
-# RMK 0.9.0 with this board's two changes (matrix settle time, USB power): made by ../patch_rmk.py (`make firmware`)
+# RMK 0.9.0 with this board's changes (matrix settle time, USB power): made by ../patch_rmk.py (`make firmware`)
 [patch.crates-io]
 rmk = { path = "../rmk-patched" }
 

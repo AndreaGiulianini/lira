@@ -77,7 +77,7 @@ USB_H = 3.26  # HRO TYPE-C-31-M-12 height (datasheet)
 BUTTON_HOLE, BUTTON_SLEEVE = 1.8, 4.5  # paperclip hole, and a sleeve guiding it up to 1 mm below the BOOT button
 BUTTON_H = 1.5  # TS-1187A height (datasheet)
 WINDOW_Z = (-19.0, -TOP_T + 1)  # port window in the back wall (slab z): USB-C plug overmold, status LED; open
-# up to the parting line (the top frame is its top edge), as on the wireless case
+# up to the parting line (the top frame is its top edge)
 WINDOW_USB = 8.5  # the window reaches at least this far either side of the USB-C axis (bulky overmolds)
 JACK_AXIS = 2.5  # PJ-320D-4A headset jack: 5 mm body under the PCB, plug axis in its middle
 JACK_W = 6.0  # its own window in the back wall, this far either side of the axis (overmolds up to 9 mm), up to the
@@ -91,8 +91,8 @@ PCB = IFACE["pcb"]
 PORTS = IFACE.get("ports", {})
 t = math.radians(TILT)
 # the back face is vertical, so the wall gets thinner below the deck: WALL_BACK is kept down to CAVITY_REF (the
-# parts on the PCB bottom up to the module and the USB-C receptacle keep the full clearance to the back wall), and
-# below it the cavity follows the back face (see cut_behind)
+# parts on the PCB bottom, except the headset jack, whose nose goes through the wall, keep the full clearance to the
+# back wall), and below it the cavity follows the back face (see cut_behind)
 CAVITY_REF = PCB_BOT - 2.5
 BACK = max(20.0, PCB["back"] - KD + CLEAR + WALL_BACK - CAVITY_REF * math.tan(t))
 X_L, X_R, Y_F, Y_B = -SIDE, KW + SIDE, -FRONT, KD + BACK

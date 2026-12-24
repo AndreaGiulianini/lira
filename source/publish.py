@@ -14,13 +14,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "pcb"))
 
 import layout as L  # noqa: E402
-from circuit import AUDIO_DEVIATIONS, DEVIATIONS  # noqa: E402
+from circuit import AUDIO_NOTES, NOTES  # noqa: E402
 from paths import BUILD, PUBLISH, ROOT
 
 # pictures in build/img/, in the order the README lists them
 IMAGES = ("desk", "case-front", "case-back", "case-side", "case-top", "case-bottom", "case-exploded", "pcb-top", "pcb-bottom")
 DESCRIPTION = ("57 keys: numpad on the left + Agar mini 40% with a split 3u + 3u spacebar, built-in USB sound card. "
-               "Wired version: USB-C only, no battery, Raspberry Pi RP2040.")
+               "Wired: one USB-C cable, Raspberry Pi RP2040.")
 STAGE = PUBLISH.with_name(PUBLISH.name + ".new")  # built here, then renamed to PUBLISH
 
 
@@ -76,25 +76,26 @@ def main():
     for f in ("lira.kicad_pro", "lira.kicad_dru"):
         copy(BUILD / "pcb" / f, "kicad/" + f)
     copy(BUILD / "plate/plate.kicad_pcb", "kicad/plate.kicad_pcb")
-    for f in ("lira.kicad_sch", "lira.kicad_sym", "sym-lib-table"):
+    for f in ("lira.kicad_sch", "lira.kicad_sym", "lira.kicad_pro", "sym-lib-table"):
         copy(BUILD / "sch" / f, "kicad/schematic/" + f)
-    # the footprint libraries stay in source/lib: point the published schematic at them
+    # the footprint libraries stay in source/lib: point the published schematic at them (KiCad reads the two tables only
+    # with the project file beside them)
     table = (BUILD / "sch/fp-lib-table").read_text().replace("${KIPRJMOD}/../../lib/", "${KIPRJMOD}/../../../source/lib/")
     (STAGE / "kicad/schematic/fp-lib-table").write_text(table)
-    # schematic and the three verifications: ERC, netlist consistency, datasheet checks
+    # schematic and the four verifications: ERC, DRC, netlist consistency, datasheet checks
     copy(BUILD / "sch/lira-schematic.pdf", "5-schematic-and-checks/schematic.pdf")
     copy(BUILD / "sch/svg/lira.svg", "5-schematic-and-checks/schematic.svg")
     copy(BUILD / "netlist.json", "5-schematic-and-checks/netlist.json")
     copy(BUILD / "sch/erc.rpt", "5-schematic-and-checks/erc-kicad.txt")
+    copy(BUILD / "pcb/drc.rpt", "5-schematic-and-checks/drc-kicad.txt")
     for src, dst in (("check-report.txt", "datasheet-checks.txt"), ("verify-report.txt", "consistency-check.txt")):
         if (BUILD / src).exists():
             copy(BUILD / src, "5-schematic-and-checks/" + dst)
     copy(BUILD / "case/check-fit.txt", "3-case-3d-print/fit-check.txt")
-    (STAGE / "5-schematic-and-checks/differences-from-wireless.txt").write_text(
-        "The wired version of Lira: the wireless board (branch main) with the radio and the battery taken out.\n"
-        "Differences from it:\n" + "".join("%d. %s\n" % (i + 1, d) for i, d in enumerate(DEVIATIONS)) +
-        "\nSound card after C-Media's CM108B/CM119B demo board v1.33 (sheet 4). Differences:\n" +
-        "".join("%d. %s\n" % (i + 1, d) for i, d in enumerate(AUDIO_DEVIATIONS)))
+    (STAGE / "5-schematic-and-checks/design-notes.txt").write_text(
+        "Why the circuit of Lira is the way it is (the notes printed on the schematic).\n\n"
+        "Supply, USB and RP2040\n" + "".join("%d. %s\n" % (i + 1, d) for i, d in enumerate(NOTES)) +
+        "\nSound card\n" + "".join("%d. %s\n" % (i + 1, d) for i, d in enumerate(AUDIO_NOTES)))
     copy(BUILD / "layout.png", "images/layout.png")
     for name in IMAGES:  # the renders as JPEG (90): a tenth of the size, which matters in git
         dst = STAGE / "images" / (name + ".jpg")
@@ -124,12 +125,11 @@ def write_readme(pieces):
 {description}
 
 > [!WARNING]
-> **This keyboard has never been built.** It is a design only: no prototype of either version (wireless on branch
-> `main`, wired on branch `rp2040`) has ever been ordered, assembled or powered on, and nothing here has been tested
-> on real hardware. The circuit, PCB, case and firmware are generated and checked automatically and reviewed on paper,
-> but passing those checks does not make a working board: there may be mistakes that only a real prototype would
-> reveal. **Do not put it into production, sell it or order it in quantity.** If you build one anyway, treat it as an
-> untested design: order the minimum quantity and expect to debug it yourself.
+> **This keyboard has never been built.** It is a design only: no prototype has ever been ordered, assembled or
+> powered on, and nothing here has been tested on real hardware. The circuit, PCB, case and firmware are generated and
+> checked automatically and reviewed on paper, but passing those checks does not make a working board: there may be
+> mistakes that only a real prototype would reveal. **Do not put it into production, sell it or order it in quantity.**
+> If you build one anyway, treat it as an untested design: order the minimum quantity and expect to debug it yourself.
 
 > This folder is **generated automatically** from `../source/` and is rewritten every time it is regenerated:
 > do not edit it by hand.
@@ -150,20 +150,21 @@ def write_readme(pieces):
 | `4-firmware/` | `lira.uf2` | Firmware: a new board shows up as the **RPI-RP2** drive as soon as it is plugged in: drag the file onto it. To update it later: fn + Esc, or hold BOOT (paperclip, underside) while plugging the cable in (see guide §4) |
 | | `vial.json`, `keyboard.toml` | Configuration (Vial reads it from the keyboard by itself; these are for reference only) |
 | `5-schematic-and-checks/` | `schematic.pdf` | Circuit diagram, for anyone who wants to review the circuit (also `schematic.svg`) |
-| | `differences-from-wireless.txt` | What changes from the wireless board (RP2040 after Raspberry Pi's own design, no battery), and the sound card's differences from the chip maker's reference design |
-| | `erc-kicad.txt`, `consistency-check.txt`, `datasheet-checks.txt` | Results of the three automatic checks (see guide, §6) |
+| | `design-notes.txt` | Why the circuit is the way it is: where each part of it comes from and the reasons behind the choices |
+| | `erc-kicad.txt`, `drc-kicad.txt`, `consistency-check.txt`, `datasheet-checks.txt` | Results of the four automatic checks (see guide, §6) |
 | | `netlist.json` | Every connection, pin by pin, in readable form |
 | `kicad/` | `lira.kicad_pcb`, `plate.kicad_pcb`, `schematic/` | To open the PCB, plate and schematic in KiCad |
 | `images/` | pictures | Layout; Blender Cycles renders: the keyboard on a desk (`desk.jpg`), the case from every side, an exploded view, the PCB |
 
 ## Summary
 
-- {n_keys} hot-swap MX switches, USB-C, Raspberry Pi RP2040, RMK firmware with Vial. Wired: no battery, no Bluetooth (the
-  wireless version, with an nRF52840 and a LiPo cell, is on the git branch `main`).
-- Built-in USB sound card: a 3.5 mm headset jack at the back (headphones + microphone, CTIA plugs) with a headphone
-  amplifier, behind a USB hub; over the USB cable the computer sees a keyboard and a USB headset (no drivers). The
-  firmware turns it on once the computer has set the keyboard up, and the amplifier off while the computer sleeps and
-  as soon as the cable starts to be pulled out (no click).
+- {n_keys} hot-swap MX switches, USB-C, Raspberry Pi RP2040, RMK firmware with Vial.
+- Built-in USB sound card: a 3.5 mm headset jack at the back (headphones + microphone, CTIA plugs), a C-Media HS-100B
+  codec and a PAM8908 headphone amplifier, behind a USB hub; over the USB cable the computer sees a keyboard and a USB
+  headset (no drivers). The firmware turns it on once the computer has set the keyboard up, and the amplifier off while
+  the computer sleeps and as soon as the cable starts to be pulled out (no click).
+- Two-layer PCB with every track designed (no autorouter): signals and parts on the bottom, one ground plane on top, cut
+  only by the four row lines of the matrix and five short links.
 - Case in {n_pieces} pieces to print (256 mm bed), inspired by the Apple M0110; top mount (plate screwed to the top frame).
 
 ## Buy separately

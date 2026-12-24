@@ -10,9 +10,7 @@ source/firmware/rmk-patched/
 source/firmware/rmk/*.hex
 source/firmware/rmk/*.bin
 source/firmware/rmk/*.uf2
-# downloaded by `make` (Freerouting, SHA-256 checked) and by case/fetch_assets.py (Poly Haven, CC0)
-source/tools/freerouting-*.jar
-source/tools/freerouting-*.jar.part
+# downloaded by case/fetch_assets.py (Poly Haven, CC0)
 source/assets/
 # copied into the RMK project from build/firmware/ by `make firmware`
 source/firmware/rmk/keyboard.toml

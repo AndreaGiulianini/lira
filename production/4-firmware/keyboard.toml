@@ -9,8 +9,8 @@ chip = "rp2040"
 usb_enable = true
 
 [matrix]
-row_pins = ["PIN_10", "PIN_20", "PIN_18", "PIN_19"]
-col_pins = ["PIN_26", "PIN_25", "PIN_24", "PIN_23", "PIN_22", "PIN_21", "PIN_11", "PIN_9", "PIN_8", "PIN_7", "PIN_6", "PIN_4", "PIN_3", "PIN_2", "PIN_1", "PIN_0", "PIN_5"]
+row_pins = ["PIN_21", "PIN_20", "PIN_19", "PIN_18"]
+col_pins = ["PIN_27", "PIN_26", "PIN_25", "PIN_24", "PIN_23", "PIN_22", "PIN_16", "PIN_11", "PIN_10", "PIN_9", "PIN_8", "PIN_7", "PIN_6", "PIN_5", "PIN_4", "PIN_3", "PIN_2"]
 # diodes: cathode towards the row (col2row, RMK default)
 
 [layout]
@@ -61,7 +61,7 @@ MODTAP = { permissive_hold = false, hold_on_other_press = true, hold_timeout = "
 
 [light]
 # the status LED (matrix.status_led of the pin map, lit when the pin is high): Caps Lock
-capslock = { pin = "PIN_27", low_active = false }
+capslock = { pin = "PIN_28", low_active = false }
 
 [host]
 vial_enabled = true

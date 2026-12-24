@@ -1,1 +1,2 @@
-213 parts, 549 connected pins, 147 nets — PCB and schematic match the circuit
+210 parts, 543 connected pins, 144 nets — PCB and schematic match the circuit
+room for assembly: at least 0.33 mm between the pads of two parts (C3 and R1)

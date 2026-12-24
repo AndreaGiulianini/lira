@@ -13,35 +13,35 @@
     },
     "2": {
      "name": "GPIO0",
-     "net": "COL15"
+     "net": "AUD_EN"
     },
     "3": {
      "name": "GPIO1",
-     "net": "COL14"
+     "net": "AMP_ON"
     },
     "4": {
      "name": "GPIO2",
-     "net": "COL13"
+     "net": "COL16"
     },
     "5": {
      "name": "GPIO3",
-     "net": "COL12"
+     "net": "COL15"
     },
     "6": {
      "name": "GPIO4",
-     "net": "COL11"
+     "net": "COL14"
     },
     "7": {
      "name": "GPIO5",
-     "net": "COL16"
+     "net": "COL13"
     },
     "8": {
      "name": "GPIO6",
-     "net": "COL10"
+     "net": "COL12"
     },
     "9": {
      "name": "GPIO7",
-     "net": "COL9"
+     "net": "COL11"
     },
     "10": {
      "name": "IOVDD",
@@ -49,27 +49,27 @@
     },
     "11": {
      "name": "GPIO8",
-     "net": "COL8"
+     "net": "COL10"
     },
     "12": {
      "name": "GPIO9",
-     "net": "COL7"
+     "net": "COL9"
     },
     "13": {
      "name": "GPIO10",
-     "net": "ROW0"
+     "net": "COL8"
     },
     "14": {
      "name": "GPIO11",
-     "net": "COL6"
+     "net": "COL7"
     },
     "15": {
      "name": "GPIO12",
-     "net": "AUD_EN"
+     "net": null
     },
     "16": {
      "name": "GPIO13",
-     "net": "AMP_ON"
+     "net": null
     },
     "17": {
      "name": "GPIO14",
@@ -113,7 +113,7 @@
     },
     "27": {
      "name": "GPIO16",
-     "net": null
+     "net": "COL6"
     },
     "28": {
      "name": "GPIO17",
@@ -121,11 +121,11 @@
     },
     "29": {
      "name": "GPIO18",
-     "net": "ROW2"
+     "net": "ROW3"
     },
     "30": {
      "name": "GPIO19",
-     "net": "ROW3"
+     "net": "ROW2"
     },
     "31": {
      "name": "GPIO20",
@@ -133,7 +133,7 @@
     },
     "32": {
      "name": "GPIO21",
-     "net": "COL5"
+     "net": "ROW0"
     },
     "33": {
      "name": "IOVDD",
@@ -141,31 +141,31 @@
     },
     "34": {
      "name": "GPIO22",
-     "net": "COL4"
+     "net": "COL5"
     },
     "35": {
      "name": "GPIO23",
-     "net": "COL3"
+     "net": "COL4"
     },
     "36": {
      "name": "GPIO24",
-     "net": "COL2"
+     "net": "COL3"
     },
     "37": {
      "name": "GPIO25",
-     "net": "COL1"
+     "net": "COL2"
     },
     "38": {
      "name": "GPIO26/ADC0",
-     "net": "COL0"
+     "net": "COL1"
     },
     "39": {
      "name": "GPIO27/ADC1",
-     "net": "LED_RED"
+     "net": "COL0"
     },
     "40": {
      "name": "GPIO28/ADC2",
-     "net": null
+     "net": "LED_RED"
     },
     "41": {
      "name": "GPIO29/ADC3",
@@ -492,8 +492,8 @@
   },
   "C15": {
    "value": "100nF",
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lcsc": "C14663",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric",
+   "lcsc": "C1525",
    "dnp": false,
    "note": "at the flash's VCC",
    "pins": {
@@ -610,8 +610,8 @@
   },
   "R5": {
    "value": "27",
-   "footprint": "Resistor_SMD:R_0402_1005Metric",
-   "lcsc": "C2909343",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lcsc": "C25190",
    "dnp": false,
    "note": "USB D+ series resistor, at the RP2040",
    "pins": {
@@ -627,10 +627,10 @@
   },
   "R6": {
    "value": "27",
-   "footprint": "Resistor_SMD:R_0402_1005Metric",
-   "lcsc": "C2909343",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "lcsc": "C25190",
    "dnp": false,
-   "note": "USB D- series resistor, at the RP2040",
+   "note": "USB D- series resistor, at the RP2040 (D+ passes under it)",
    "pins": {
     "1": {
      "name": "1",
@@ -721,8 +721,8 @@
   },
   "R108": {
    "value": "5.1k",
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lcsc": "C23186",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lcsc": "C25905",
    "dnp": false,
    "note": "USB-C sink: 5.1k on each CC",
    "pins": {
@@ -738,8 +738,8 @@
   },
   "R109": {
    "value": "5.1k",
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lcsc": "C23186",
+   "footprint": "Resistor_SMD:R_0402_1005Metric",
+   "lcsc": "C25905",
    "dnp": false,
    "note": "",
    "pins": {
@@ -758,7 +758,7 @@
    "footprint": "Package_TO_SOT_SMD:SOT-23-6",
    "lcsc": "C7519",
    "dnp": false,
-   "note": "ESD protection, placed next to the receptacle",
+   "note": "ESD protection in line with the pair, right behind the receptacle",
    "pins": {
     "1": {
      "name": "I/O1",
@@ -826,6 +826,23 @@
    "lcsc": "C1779",
    "dnp": false,
    "note": "VBUS bulk, damped by R7 (25 V X5R: ~3.5 uF left at 5 V)",
+   "pins": {
+    "1": {
+     "name": "1",
+     "net": "VBUS_DAMP"
+    },
+    "2": {
+     "name": "2",
+     "net": "GND"
+    }
+   }
+  },
+  "C143": {
+   "value": "2.2uF",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lcsc": "C23630",
+   "dnp": false,
+   "note": "in parallel with C104: ~5 uF together at 5 V",
    "pins": {
     "1": {
      "name": "1",
@@ -1028,19 +1045,6 @@
     }
    }
   },
-  "TP3": {
-   "value": "3V3",
-   "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
-   "lcsc": null,
-   "dnp": false,
-   "note": "",
-   "pins": {
-    "1": {
-     "name": "1",
-     "net": "3V3"
-    }
-   }
-  },
   "TP4": {
    "value": "GND",
    "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
@@ -1054,8 +1058,8 @@
     }
    }
   },
-  "TP5": {
-   "value": "RESET",
+  "TP3": {
+   "value": "3V3",
    "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
    "lcsc": null,
    "dnp": false,
@@ -1063,7 +1067,7 @@
    "pins": {
     "1": {
      "name": "1",
-     "net": "RESET"
+     "net": "3V3"
     }
    }
   },
@@ -1085,7 +1089,7 @@
    "footprint": "Package_DFN_QFN:WCH_QFN-16-1EP_3x3mm_P0.5mm_EP1.8x1.8mm",
    "lcsc": "C5373042",
    "dnp": false,
-   "note": "USB 2.0 hub: upstream to the receptacle, port 3 RP2040, port 2 sound card",
+   "note": "USB 2.0 hub: upstream to the receptacle, port 3 RP2040, port 4 sound card",
    "pins": {
     "1": {
      "name": "XO",
@@ -1097,11 +1101,11 @@
     },
     "3": {
      "name": "DM4",
-     "net": null
+     "net": "AUD_DN"
     },
     "4": {
      "name": "DP4",
-     "net": null
+     "net": "AUD_DP"
     },
     "5": {
      "name": "DM3",
@@ -1113,11 +1117,11 @@
     },
     "7": {
      "name": "DM2",
-     "net": "AUD_DN"
+     "net": null
     },
     "8": {
      "name": "DP2",
-     "net": "AUD_DP"
+     "net": null
     },
     "9": {
      "name": "DM1",
@@ -1217,123 +1221,123 @@
    }
   },
   "U6": {
-   "value": "CM108B",
+   "value": "HS-100B",
    "footprint": "Package_QFP:LQFP-48_7x7mm_P0.5mm",
-   "lcsc": "C371347",
+   "lcsc": "C371351",
    "dnp": false,
-   "note": "USB audio codec, crystal-free; operating 0-70 C",
+   "note": "USB audio codec, crystal-free; -15 to 70 C",
    "pins": {
     "1": {
-     "name": "SPDIFO",
-     "net": null
-    },
-    "2": {
      "name": "DR",
      "net": null
     },
-    "3": {
+    "2": {
      "name": "DW",
      "net": null
     },
-    "4": {
+    "3": {
      "name": "SK",
      "net": null
     },
-    "5": {
+    "4": {
      "name": "CS",
      "net": null
     },
-    "6": {
+    "5": {
      "name": "MUTER",
      "net": null
     },
-    "7": {
+    "6": {
      "name": "PWRSEL",
-     "net": "CM_PWRSEL"
+     "net": "DREG33"
     },
-    "8": {
+    "7": {
      "name": "DREG18",
      "net": "DREG18"
     },
-    "9": {
+    "8": {
      "name": "DREG33",
      "net": "DREG33"
     },
-    "10": {
-     "name": "MODE",
-     "net": "CM_MODE"
-    },
-    "11": {
+    "9": {
      "name": "NC",
      "net": null
     },
-    "12": {
+    "10": {
+     "name": "MODE",
+     "net": "GND"
+    },
+    "11": {
      "name": "LEDO",
      "net": null
     },
-    "13": {
-     "name": "GPIO3",
-     "net": null
-    },
-    "14": {
+    "12": {
      "name": "DVSS",
      "net": "GND"
     },
+    "13": {
+     "name": "NC",
+     "net": null
+    },
+    "14": {
+     "name": "NC",
+     "net": null
+    },
     "15": {
-     "name": "GPIO4",
+     "name": "NC",
      "net": null
     },
     "16": {
-     "name": "SDIN",
+     "name": "NC",
      "net": null
     },
     "17": {
-     "name": "ADSCLK",
-     "net": null
-    },
-    "18": {
      "name": "MUTEP",
      "net": null
     },
+    "18": {
+     "name": "NC",
+     "net": null
+    },
     "19": {
-     "name": "ADLRCK",
-     "net": null
-    },
-    "20": {
-     "name": "ADMCLK",
-     "net": null
-    },
-    "21": {
      "name": "LEDR",
      "net": null
     },
-    "22": {
-     "name": "ADSEL",
-     "net": "CM_ADSEL"
-    },
-    "23": {
+    "20": {
      "name": "TEST",
      "net": "GND"
     },
+    "21": {
+     "name": "NC",
+     "net": null
+    },
+    "22": {
+     "name": "NC",
+     "net": null
+    },
+    "23": {
+     "name": "NC",
+     "net": null
+    },
     "24": {
+     "name": "NC",
+     "net": null
+    },
+    "25": {
      "name": "AVSS",
      "net": "GND"
     },
-    "25": {
+    "26": {
      "name": "VBIAS",
      "net": "VBIAS"
     },
-    "26": {
+    "27": {
      "name": "VREF",
      "net": "VREF"
     },
-    "27": {
+    "28": {
      "name": "MICIN",
      "net": "MICIN"
-    },
-    "28": {
-     "name": "NC",
-     "net": null
     },
     "29": {
      "name": "AVDD",
@@ -1368,51 +1372,51 @@
      "net": "GND"
     },
     "37": {
+     "name": "NC",
+     "net": null
+    },
+    "38": {
+     "name": "NC",
+     "net": null
+    },
+    "39": {
      "name": "AREG36",
      "net": "AREG36"
     },
-    "38": {
+    "40": {
      "name": "MSEL",
-     "net": "CM_MSEL"
+     "net": "DREG33"
     },
-    "39": {
+    "41": {
      "name": "VOLUP",
      "net": null
     },
-    "40": {
+    "42": {
      "name": "PDSW",
      "net": null
     },
-    "41": {
+    "43": {
      "name": "USBDP",
      "net": "CM_DP"
     },
-    "42": {
+    "44": {
      "name": "USBDM",
      "net": "CM_DN"
     },
-    "43": {
-     "name": "GPIO1",
-     "net": null
-    },
-    "44": {
-     "name": "SDOUT",
-     "net": null
-    },
     "45": {
-     "name": "DAMCLK",
+     "name": "NC",
      "net": null
     },
     "46": {
-     "name": "DALRCK",
+     "name": "NC",
      "net": null
     },
     "47": {
-     "name": "DASCLK",
+     "name": "VOLDN",
      "net": null
     },
     "48": {
-     "name": "VOLDN",
+     "name": "NC",
      "net": null
     }
    }
@@ -1574,7 +1578,7 @@
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lcsc": "C19702",
    "dnp": false,
-   "note": "bulk on the switched 5 V",
+   "note": "bulk on the switched 5 V, at the sound card",
    "pins": {
     "1": {
      "name": "1",
@@ -1591,7 +1595,7 @@
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lcsc": "C14663",
    "dnp": false,
-   "note": "",
+   "note": "load switch output",
    "pins": {
     "1": {
      "name": "1",
@@ -1642,7 +1646,24 @@
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lcsc": "C14663",
    "dnp": false,
-   "note": "at AVDD (pin 34), 4.5 mm of track from it",
+   "note": "at AVDD (pin 34)",
+   "pins": {
+    "1": {
+     "name": "1",
+     "net": "AUD_AVDD"
+    },
+    "2": {
+     "name": "2",
+     "net": "GND"
+    }
+   }
+  },
+  "C142": {
+   "value": "4.7uF",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "lcsc": "C19666",
+   "dnp": false,
+   "note": "",
    "pins": {
     "1": {
      "name": "1",
@@ -1659,7 +1680,7 @@
    "footprint": "Capacitor_SMD:C_0402_1005Metric",
    "lcsc": "C1525",
    "dnp": false,
-   "note": "at AVDD (pin 29), 1 mm from it",
+   "note": "at AVDD (pin 29)",
    "pins": {
     "1": {
      "name": "1",
@@ -1723,11 +1744,11 @@
    }
   },
   "C121": {
-   "value": "10uF",
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lcsc": "C19702",
+   "value": "10uF 16V",
+   "footprint": "Capacitor_Tantalum_SMD:CP_EIA-3216-18_Kemet-A",
+   "lcsc": "C7171",
    "dnp": false,
-   "note": "bandgap reference",
+   "note": "bandgap reference: tantalum, not a (microphonic) ceramic",
    "pins": {
     "1": {
      "name": "1",
@@ -1740,11 +1761,11 @@
    }
   },
   "C122": {
-   "value": "10uF",
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lcsc": "C19702",
+   "value": "10uF 16V",
+   "footprint": "Capacitor_Tantalum_SMD:CP_EIA-3216-18_Kemet-A",
+   "lcsc": "C7171",
    "dnp": false,
-   "note": "line-out bias",
+   "note": "line-out bias: tantalum, not a (microphonic) ceramic",
    "pins": {
     "1": {
      "name": "1",
@@ -1756,114 +1777,12 @@
     }
    }
   },
-  "C138": {
-   "value": "10nF",
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lcsc": "C57112",
-   "dnp": false,
-   "note": "demo board C24, close to the codec (ESD)",
-   "pins": {
-    "1": {
-     "name": "1",
-     "net": "AUD_DVDD"
-    },
-    "2": {
-     "name": "2",
-     "net": "DREG18"
-    }
-   }
-  },
-  "C139": {
-   "value": "10nF",
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lcsc": "C57112",
-   "dnp": false,
-   "note": "demo board C23, close to the codec (ESD)",
-   "pins": {
-    "1": {
-     "name": "1",
-     "net": "AUD_DVDD"
-    },
-    "2": {
-     "name": "2",
-     "net": "DREG33"
-    }
-   }
-  },
-  "R120": {
-   "value": "10k",
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lcsc": "C25804",
-   "dnp": false,
-   "note": "MODE low: headset mode (p.7)",
-   "pins": {
-    "1": {
-     "name": "1",
-     "net": "CM_MODE"
-    },
-    "2": {
-     "name": "2",
-     "net": "GND"
-    }
-   }
-  },
-  "R121": {
-   "value": "10k",
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lcsc": "C25804",
-   "dnp": false,
-   "note": "ADSEL low: internal ADC (p.8)",
-   "pins": {
-    "1": {
-     "name": "1",
-     "net": "CM_ADSEL"
-    },
-    "2": {
-     "name": "2",
-     "net": "GND"
-    }
-   }
-  },
-  "R122": {
-   "value": "10k",
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lcsc": "C25804",
-   "dnp": false,
-   "note": "PWRSEL high: 100 mA bus-powered (p.7)",
-   "pins": {
-    "1": {
-     "name": "1",
-     "net": "CM_PWRSEL"
-    },
-    "2": {
-     "name": "2",
-     "net": "DREG33"
-    }
-   }
-  },
-  "R123": {
-   "value": "10k",
-   "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lcsc": "C25804",
-   "dnp": false,
-   "note": "MSEL high: mixer enabled (p.8)",
-   "pins": {
-    "1": {
-     "name": "1",
-     "net": "CM_MSEL"
-    },
-    "2": {
-     "name": "2",
-     "net": "DREG33"
-    }
-   }
-  },
   "U7": {
-   "value": "TPA6132A2",
+   "value": "PAM8908",
    "footprint": "Package_DFN_QFN:WQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm",
-   "lcsc": "C69901",
+   "lcsc": "C33233",
    "dnp": false,
-   "note": "headphone amplifier, 25 mW into 16 ohm; gain 0 dB, -6 dB with JP3 closed",
+   "note": "headphone amplifier, 61 mW into 32 ohm; gain 0 dB, -6 dB with JP3 closed",
    "pins": {
     "1": {
      "name": "INL-",
@@ -1898,7 +1817,7 @@
      "net": "AMP_VSS"
     },
     "9": {
-     "name": "CPN",
+     "name": "CAP-",
      "net": "AMP_CPN"
     },
     "10": {
@@ -1906,7 +1825,7 @@
      "net": "GND"
     },
     "11": {
-     "name": "CPP",
+     "name": "CAP+",
      "net": "AMP_CPP"
     },
     "12": {
@@ -1918,8 +1837,8 @@
      "net": "AMP_EN"
     },
     "14": {
-     "name": "VDD",
-     "net": "AUD_5V"
+     "name": "PVDD",
+     "net": "AMP_5V"
     },
     "15": {
      "name": "SGND",
@@ -1935,12 +1854,29 @@
     }
    }
   },
+  "L105": {
+   "value": "600R@100MHz",
+   "footprint": "Inductor_SMD:L_0603_1608Metric",
+   "lcsc": "C1002",
+   "dnp": false,
+   "note": "amplifier supply filter (HPL2 passes under it)",
+   "pins": {
+    "1": {
+     "name": "1",
+     "net": "AUD_5V"
+    },
+    "2": {
+     "name": "2",
+     "net": "AMP_5V"
+    }
+   }
+  },
   "C123": {
    "value": "1uF",
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lcsc": "C15849",
    "dnp": false,
-   "note": "left input coupling (19.8k: 8 Hz)",
+   "note": "left input coupling (19.8k: 8 Hz); LOR passes under it",
    "pins": {
     "1": {
      "name": "1",
@@ -1974,11 +1910,11 @@
    "footprint": "Capacitor_SMD:C_0603_1608Metric",
    "lcsc": "C23630",
    "dnp": false,
-   "note": "amplifier VDD, within 5 mm of the pin",
+   "note": "amplifier supply, within 5 mm of the pin",
    "pins": {
     "1": {
      "name": "1",
-     "net": "AUD_5V"
+     "net": "AMP_5V"
     },
     "2": {
      "name": "2",
@@ -2042,11 +1978,11 @@
    "footprint": "Resistor_SMD:R_0603_1608Metric",
    "lcsc": "C25803",
    "dnp": false,
-   "note": "G0 high: 0 dB",
+   "note": "G0 high with EN: 0 dB",
    "pins": {
     "1": {
      "name": "1",
-     "net": "AUD_5V"
+     "net": "AMP_EN"
     },
     "2": {
      "name": "2",
@@ -2072,11 +2008,11 @@
    }
   },
   "R124": {
-   "value": "100k",
+   "value": "22k",
    "footprint": "Resistor_SMD:R_0603_1608Metric",
-   "lcsc": "C25803",
+   "lcsc": "C31850",
    "dnp": false,
-   "note": "series: limits EN current when VDD is off",
+   "note": "series: limits EN's current (HPL2 passes under it)",
    "pins": {
     "1": {
      "name": "1",
@@ -2191,11 +2127,11 @@
    }
   },
   "C127": {
-   "value": "4.7uF",
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lcsc": "C19666",
+   "value": "10uF 16V",
+   "footprint": "Capacitor_Tantalum_SMD:CP_EIA-3216-18_Kemet-A",
+   "lcsc": "C7171",
    "dnp": false,
-   "note": "bias filter",
+   "note": "bias filter: tantalum, not a (microphonic) ceramic",
    "pins": {
     "1": {
      "name": "1",
@@ -2259,11 +2195,28 @@
    }
   },
   "C129": {
-   "value": "1uF",
-   "footprint": "Capacitor_SMD:C_0603_1608Metric",
-   "lcsc": "C15849",
+   "value": "100nF C0G",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lcsc": "C170182",
    "dnp": false,
-   "note": "microphone coupling",
+   "note": "microphone coupling, two in parallel: C0G, not microphonic, no polarity",
+   "pins": {
+    "1": {
+     "name": "1",
+     "net": "MICR"
+    },
+    "2": {
+     "name": "2",
+     "net": "MICIN"
+    }
+   }
+  },
+  "C141": {
+   "value": "100nF C0G",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "lcsc": "C170182",
+   "dnp": false,
+   "note": "microphone coupling, two in parallel: C0G, not microphonic, no polarity",
    "pins": {
     "1": {
      "name": "1",
@@ -2303,7 +2256,7 @@
   "D105": {
    "value": "PESD5V0",
    "footprint": "Diode_SMD:D_SOD-323",
-   "lcsc": "C19224",
+   "lcsc": "C5158048",
    "dnp": false,
    "note": "bidirectional ESD clamp, left headphone output",
    "pins": {
@@ -2320,7 +2273,7 @@
   "D106": {
    "value": "PESD5V0",
    "footprint": "Diode_SMD:D_SOD-323",
-   "lcsc": "C19224",
+   "lcsc": "C5158048",
    "dnp": false,
    "note": "bidirectional ESD clamp, right headphone output",
    "pins": {
@@ -2337,7 +2290,7 @@
   "D107": {
    "value": "PESD5V0",
    "footprint": "Diode_SMD:D_SOD-323",
-   "lcsc": "C19224",
+   "lcsc": "C5158048",
    "dnp": false,
    "note": "ESD clamp, microphone contact",
    "pins": {
@@ -4423,6 +4376,20 @@
     "16"
    ]
   ],
+  "AMP_5V": [
+   [
+    "C133",
+    "1"
+   ],
+   [
+    "L105",
+    "2"
+   ],
+   [
+    "U7",
+    "14"
+   ]
+  ],
   "AMP_CPN": [
    [
     "C136",
@@ -4444,6 +4411,10 @@
    ]
   ],
   "AMP_EN": [
+   [
+    "R112",
+    "1"
+   ],
    [
     "R113",
     "1"
@@ -4498,7 +4469,7 @@
    ],
    [
     "U1",
-    "16"
+    "3"
    ]
   ],
   "AMP_VDDH": [
@@ -4528,7 +4499,7 @@
    ],
    [
     "U6",
-    "37"
+    "39"
    ]
   ],
   "AUD_5V": [
@@ -4541,10 +4512,6 @@
     "1"
    ],
    [
-    "C133",
-    "1"
-   ],
-   [
     "L101",
     "1"
    ],
@@ -4553,16 +4520,12 @@
     "1"
    ],
    [
-    "R112",
+    "L105",
     "1"
    ],
    [
     "R118",
     "2"
-   ],
-   [
-    "U7",
-    "14"
    ],
    [
     "U8",
@@ -4576,6 +4539,10 @@
    ],
    [
     "C140",
+    "1"
+   ],
+   [
+    "C142",
     "1"
    ],
    [
@@ -4598,7 +4565,7 @@
    ],
    [
     "U5",
-    "7"
+    "3"
    ]
   ],
   "AUD_DP": [
@@ -4608,7 +4575,7 @@
    ],
    [
     "U5",
-    "8"
+    "4"
    ]
   ],
   "AUD_DVDD": [
@@ -4618,14 +4585,6 @@
    ],
    [
     "C116",
-    "1"
-   ],
-   [
-    "C138",
-    "1"
-   ],
-   [
-    "C139",
     "1"
    ],
    [
@@ -4644,7 +4603,7 @@
    ],
    [
     "U1",
-    "15"
+    "2"
    ],
    [
     "U8",
@@ -4691,16 +4650,6 @@
     "1"
    ]
   ],
-  "CM_ADSEL": [
-   [
-    "R121",
-    "1"
-   ],
-   [
-    "U6",
-    "22"
-   ]
-  ],
   "CM_DN": [
    [
     "R111",
@@ -4708,7 +4657,7 @@
    ],
    [
     "U6",
-    "42"
+    "44"
    ]
   ],
   "CM_DP": [
@@ -4718,37 +4667,7 @@
    ],
    [
     "U6",
-    "41"
-   ]
-  ],
-  "CM_MODE": [
-   [
-    "R120",
-    "1"
-   ],
-   [
-    "U6",
-    "10"
-   ]
-  ],
-  "CM_MSEL": [
-   [
-    "R123",
-    "1"
-   ],
-   [
-    "U6",
-    "38"
-   ]
-  ],
-  "CM_PWRSEL": [
-   [
-    "R122",
-    "1"
-   ],
-   [
-    "U6",
-    "7"
+    "43"
    ]
   ],
   "COL0": [
@@ -4770,7 +4689,7 @@
    ],
    [
     "U1",
-    "38"
+    "39"
    ]
   ],
   "COL1": [
@@ -4788,7 +4707,7 @@
    ],
    [
     "U1",
-    "37"
+    "38"
    ]
   ],
   "COL10": [
@@ -4806,7 +4725,7 @@
    ],
    [
     "U1",
-    "8"
+    "11"
    ]
   ],
   "COL11": [
@@ -4828,7 +4747,7 @@
    ],
    [
     "U1",
-    "6"
+    "9"
    ]
   ],
   "COL12": [
@@ -4846,7 +4765,7 @@
    ],
    [
     "U1",
-    "5"
+    "8"
    ]
   ],
   "COL13": [
@@ -4864,7 +4783,7 @@
    ],
    [
     "U1",
-    "4"
+    "7"
    ]
   ],
   "COL14": [
@@ -4886,7 +4805,7 @@
    ],
    [
     "U1",
-    "3"
+    "6"
    ]
   ],
   "COL15": [
@@ -4904,7 +4823,7 @@
    ],
    [
     "U1",
-    "2"
+    "5"
    ]
   ],
   "COL16": [
@@ -4922,7 +4841,7 @@
    ],
    [
     "U1",
-    "7"
+    "4"
    ]
   ],
   "COL2": [
@@ -4944,7 +4863,7 @@
    ],
    [
     "U1",
-    "36"
+    "37"
    ]
   ],
   "COL3": [
@@ -4962,7 +4881,7 @@
    ],
    [
     "U1",
-    "35"
+    "36"
    ]
   ],
   "COL4": [
@@ -4980,7 +4899,7 @@
    ],
    [
     "U1",
-    "34"
+    "35"
    ]
   ],
   "COL5": [
@@ -4998,7 +4917,7 @@
    ],
    [
     "U1",
-    "32"
+    "34"
    ]
   ],
   "COL6": [
@@ -5020,7 +4939,7 @@
    ],
    [
     "U1",
-    "14"
+    "27"
    ]
   ],
   "COL7": [
@@ -5038,7 +4957,7 @@
    ],
    [
     "U1",
-    "12"
+    "14"
    ]
   ],
   "COL8": [
@@ -5060,7 +4979,7 @@
    ],
    [
     "U1",
-    "11"
+    "13"
    ]
   ],
   "COL9": [
@@ -5078,7 +4997,7 @@
    ],
    [
     "U1",
-    "9"
+    "12"
    ]
   ],
   "DREG18": [
@@ -5087,12 +5006,8 @@
     "1"
    ],
    [
-    "C138",
-    "2"
-   ],
-   [
     "U6",
-    "8"
+    "7"
    ]
   ],
   "DREG33": [
@@ -5101,20 +5016,16 @@
     "1"
    ],
    [
-    "C139",
-    "2"
-   ],
-   [
-    "R122",
-    "2"
-   ],
-   [
-    "R123",
-    "2"
+    "U6",
+    "40"
    ],
    [
     "U6",
-    "9"
+    "6"
+   ],
+   [
+    "U6",
+    "8"
    ]
   ],
   "GND": [
@@ -5239,6 +5150,14 @@
     "2"
    ],
    [
+    "C142",
+    "2"
+   ],
+   [
+    "C143",
+    "2"
+   ],
+   [
     "C15",
     "2"
    ],
@@ -5331,14 +5250,6 @@
     "2"
    ],
    [
-    "R120",
-    "2"
-   ],
-   [
-    "R121",
-    "2"
-   ],
-   [
     "R9",
     "2"
    ],
@@ -5380,15 +5291,19 @@
    ],
    [
     "U6",
-    "14"
+    "10"
    ],
    [
     "U6",
-    "23"
+    "12"
    ],
    [
     "U6",
-    "24"
+    "20"
+   ],
+   [
+    "U6",
+    "25"
    ],
    [
     "U6",
@@ -5526,7 +5441,7 @@
    ],
    [
     "U1",
-    "39"
+    "40"
    ]
   ],
   "LED_RED_K": [
@@ -5631,13 +5546,21 @@
     "2"
    ],
    [
+    "C141",
+    "2"
+   ],
+   [
     "U6",
-    "27"
+    "28"
    ]
   ],
   "MICR": [
    [
     "C129",
+    "1"
+   ],
+   [
+    "C141",
     "1"
    ],
    [
@@ -5723,10 +5646,6 @@
     "1"
    ],
    [
-    "TP5",
-    "1"
-   ],
-   [
     "U1",
     "26"
    ]
@@ -5802,7 +5721,7 @@
    ],
    [
     "U1",
-    "13"
+    "32"
    ]
   ],
   "ROW1": [
@@ -5942,7 +5861,7 @@
    ],
    [
     "U1",
-    "29"
+    "30"
    ]
   ],
   "ROW3": [
@@ -5980,7 +5899,7 @@
    ],
    [
     "U1",
-    "30"
+    "29"
    ]
   ],
   "RP_DN": [
@@ -6644,7 +6563,7 @@
    ],
    [
     "U6",
-    "25"
+    "26"
    ]
   ],
   "VBUS": [
@@ -6711,6 +6630,10 @@
     "1"
    ],
    [
+    "C143",
+    "1"
+   ],
+   [
     "R7",
     "2"
    ]
@@ -6740,7 +6663,7 @@
    ],
    [
     "U6",
-    "26"
+    "27"
    ]
   ],
   "XIN": [
@@ -6782,69 +6705,53 @@
    ]
   ]
  },
- "design": "Lira (wired, RP2040)",
+ "design": "Lira",
  "matrix": {
   "rows": [
-   "PIN_10",
+   "PIN_21",
    "PIN_20",
-   "PIN_18",
-   "PIN_19"
+   "PIN_19",
+   "PIN_18"
   ],
   "cols": [
+   "PIN_27",
    "PIN_26",
    "PIN_25",
    "PIN_24",
    "PIN_23",
    "PIN_22",
-   "PIN_21",
+   "PIN_16",
    "PIN_11",
+   "PIN_10",
    "PIN_9",
    "PIN_8",
    "PIN_7",
    "PIN_6",
+   "PIN_5",
    "PIN_4",
    "PIN_3",
-   "PIN_2",
-   "PIN_1",
-   "PIN_0",
-   "PIN_5"
+   "PIN_2"
   ],
-  "status_led": "PIN_27"
+  "status_led": "PIN_28",
+  "sound": {
+   "enable": "PIN_0",
+   "amplifier": "PIN_1",
+   "vbus_sense": "PIN_29"
+  }
  },
- "gpio": {
-  "2": "COL15",
-  "3": "COL14",
-  "4": "COL13",
-  "5": "COL12",
-  "6": "COL11",
-  "7": "COL16",
-  "8": "COL10",
-  "9": "COL9",
-  "11": "COL8",
-  "12": "COL7",
-  "13": "ROW0",
-  "14": "COL6",
-  "29": "ROW2",
-  "30": "ROW3",
-  "31": "ROW1",
-  "32": "COL5",
-  "34": "COL4",
-  "35": "COL3",
-  "36": "COL2",
-  "37": "COL1",
-  "38": "COL0",
-  "39": "LED_RED"
- },
- "deviations_from_wireless": [
-  "USB only, no battery: no Ebyte E73 (nRF52840) module, no Bluetooth, no Li-Po cell, no charger (MCP73831), no power path (B5819W + SI2301), no power switch, no battery divider, no 32.768 kHz crystal, no antenna keep-out.",
-  "Raspberry Pi RP2040 instead of the module, with the minimum circuit of Raspberry Pi's 'Hardware design with RP2040' (the Pico's): 12 MHz crystal ABM8-272-T3 (the one Raspberry Pi qualified) with 2 x 15 pF and 1k in series on XOUT; W25Q128JV QSPI flash (16 MB) with a 10k pull-up on QSPI_SS; 100 nF (0402) on IOVDD 1, 22, 42, 49, on DVDD 23 and on ADC_AVDD, USB_VDD sharing IOVDD 49's as in the design guide, IOVDD 10 / 33 sharing 1's / 42's through a tie under the package and DVDD 50 VREG_VOUT's 1 uF through the 1.1 V ring under it; 1 uF on VREG_VIN and VREG_VOUT; each within a few mm of its pin on the bottom layer; the internal regulator makes the 1.1 V core supply; TESTEN grounded.",
-  "USB: hub port 3 goes to the RP2040's USB_DP / USB_DM through 27 ohm series resistors (as on the Pico and in the design guide), instead of the module's D+ / D-.",
-  "Programming: the RP2040's boot ROM is a USB drive (RPI-RP2) - no bootloader to flash with an SWD probe. A blank board starts in it; BOOT (SW101, QSPI_SS to GND through 1k) held while plugging the cable enters it again; RESET (SW102) pulls RUN low. The SWD pads stay for debugging.",
-  "3.3 V regulator AP2112K-3.3 (the same as the wireless board) fed straight from VBUS: 1 uF in, 1 uF + 4.7 uF out; it also supplies the USB hub (V5 and VDD33 on 3.3 V, CH334 datasheet 6.4), so nothing but the regulator, the sound card's switch and the protection sits on VBUS.",
-  "VBUS protection at the receptacle: SMF5.0A TVS and a 4.7 uF bulk capacitor damped by 1 ohm (hot-plug ringing); VBUS divider 22k / 27k + 1 nF to GPIO29 (ADC3) for the firmware.",
-  "Status LED (red, Caps Lock) on an RP2040 GPIO, through 1k, as on the wireless board.",
-  "Test points: SWD (SWCLK, SWDIO, RESET, GND) in one row in front of the RP2040, 3V3 behind it, VBUS; no VBAT / VIN.",
-  "Sound card: the supply switch U8 is on a GPIO (GPIO12) with a 100k pull-down, as on the wireless board; the headphone amplifier's EN has its own GPIO (GPIO13) through 100k, held low by 1M (the wireless board delays it with an RC from the switch). The firmware turns the sound card on when the host has configured the keyboard, the amplifier 0.2 s later, the amplifier off in USB suspend and as soon as VBUS starts to fall."
+ "notes": [
+  "USB: receptacle -> USBLC6 ESD array -> CH334P hub; port 3 goes to the RP2040 through 27 ohm (as on the Pico and in the design guide), port 4 to the sound card. One cable, two devices, each at its own full speed.",
+  "RP2040 with the minimum circuit of Raspberry Pi's 'Hardware design with RP2040': 12 MHz crystal ABM8-272-T3 (the one Raspberry Pi qualified) with 2 x 15 pF and 1k in series on XOUT; W25Q128JV QSPI flash (16 MB) with a 10k pull-up on QSPI_SS; 100 nF (0402) on IOVDD 1, 22, 42, 49, on DVDD 23 and on ADC_AVDD, USB_VDD sharing IOVDD 49's as in the design guide, IOVDD 10 / 33 sharing 1's / 42's through a tie under the package and DVDD 50 VREG_VOUT's 1 uF through the 1.1 V ring under it; 1 uF on VREG_VIN and VREG_VOUT; TESTEN grounded.",
+  "Programming: the RP2040's boot ROM is a USB drive (RPI-RP2). A blank board starts in it; BOOT (SW101, QSPI_SS to GND through 1k) held while plugging the cable enters it again; RESET (SW102) pulls RUN low. SWD pads for debugging.",
+  "3.3 V: AP2112K-3.3 from VBUS, 1 uF in, 1 uF + 4.7 uF out; it also supplies the hub (V5 and VDD33 on 3.3 V, CH334 datasheet 6.4), so nothing but the regulator, the sound card's switch and the protection sits on VBUS.",
+  "VBUS protection at the receptacle: SMF5.0A TVS, the first part VBUS meets, and 6.9 uF of bulk (4.7 + 2.2) damped by 1 ohm (hot-plug ringing). VBUS divider 22k / 27k at the receptacle, 1 nF at GPIO29 (ADC3).",
+  "The sound card's 5 V is on GPIO0 (100k pull-down at the switch), the headphone amplifier's enable on GPIO1 (1M pull-down): both off until the firmware runs. It turns the sound card on when the host has configured the keyboard, the amplifier 0.2 s later, the amplifier off in USB suspend and as soon as VBUS starts to fall.",
+  "Codec: C-Media HS-100B, the headset chip of the CM108 family (crystal-free, 16 bit, DAC THD+N -72 dB, SNR 93 dB; ADC THD+N -84 dB, SNR 90 dB). MODE to ground: headset mode; PWRSEL and MSEL to its own 3.3 V (DREG33): 100 mA bus power, sidetone mixer on. The three have no internal pull, so they are tied directly. Unused pins are left open.",
+  "Supply: VBUS through a TPS22919 load switch (soft start 1.3 ms, output discharge) to AUD_5V, ON from GPIO0: the sound card's capacitors are charged slowly. A hard switch-on would dip VBUS enough to reset the hub (CH334 datasheet 6.1). A ferrite bead each for the codec's analog and digital supply and for the amplifier.",
+  "Headphones: a PAM8908 amplifier with its own negative supply after LOL / LOR: outputs at 0 V, no coupling capacitors, 61 mW into 32 ohm, THD+N 0.03 %. Gain 0 dB, -6 dB with JP3 closed (very sensitive earphones). Inputs single-ended through 1 uF (8 Hz). EN from GPIO1 through 22k: on 0.2 s after the supply, off in USB suspend and, when the cable is pulled, before the codec loses its supply (no click).",
+  "Microphone: 3 V bias through 1.2k + 2.2k for phone headsets (Android: 1.8-2.9 V through 2.2k); 1k in series before MICIN against the step when a plug goes in; 2 x 100 nF into MICIN's 10k (corner at 72 Hz).",
+  "No X5R / X7R capacitor where the typing could reach the microphone: those ceramics are piezoelectric and turn the shock of a keystroke into millivolts. The microphone's bias (C127), the codec's reference (C121) and the line-out bias (C122) are tantalum, the two microphone coupling capacitors (C129, C141) are C0G.",
+  "D105-D107 are bidirectional ESD clamps (PESD5V0S1BA) on the jack's left, right and microphone contacts, between the jack and the ferrites: the headphone outputs swing below ground, so the clamp must be bidirectional."
  ],
  "layout": [
   {
@@ -6852,7 +6759,7 @@
    "net": "3V3",
    "from": "U1.1",
    "to": "C1.1",
-   "mm": 1.44,
+   "mm": 1.73,
    "vias": 0
   },
   {
@@ -6860,7 +6767,7 @@
    "net": "3V3",
    "from": "U1.22",
    "to": "C3.1",
-   "mm": 4.73,
+   "mm": 4.38,
    "vias": 0
   },
   {
@@ -6868,7 +6775,7 @@
    "net": "3V3",
    "from": "U1.42",
    "to": "C5.1",
-   "mm": 2.63,
+   "mm": 2.19,
    "vias": 0
   },
   {
@@ -6876,7 +6783,7 @@
    "net": "3V3",
    "from": "U1.48",
    "to": "C6.1",
-   "mm": 1.63,
+   "mm": 1.43,
    "vias": 0
   },
   {
@@ -6884,7 +6791,7 @@
    "net": "3V3",
    "from": "U1.49",
    "to": "C6.1",
-   "mm": 1.23,
+   "mm": 1.03,
    "vias": 0
   },
   {
@@ -6900,7 +6807,7 @@
    "net": "1V1",
    "from": "U1.23",
    "to": "C9.1",
-   "mm": 3.58,
+   "mm": 3.39,
    "vias": 0
   },
   {
@@ -6908,7 +6815,7 @@
    "net": "3V3",
    "from": "U1.10",
    "to": "C1.1",
-   "mm": 6.51,
+   "mm": 6.57,
    "vias": 0
   },
   {
@@ -6916,7 +6823,7 @@
    "net": "3V3",
    "from": "U1.33",
    "to": "C5.1",
-   "mm": 7.71,
+   "mm": 7.03,
    "vias": 0
   },
   {
@@ -6924,7 +6831,7 @@
    "net": "1V1",
    "from": "U1.50",
    "to": "C12.1",
-   "mm": 5.59,
+   "mm": 5.07,
    "vias": 0
   },
   {
@@ -6940,7 +6847,167 @@
    "net": "1V1",
    "from": "U1.45",
    "to": "C12.1",
-   "mm": 1.32,
+   "mm": 1.03,
+   "vias": 0
+  },
+  {
+   "kind": "decoupling",
+   "net": "3V3",
+   "from": "U2.8",
+   "to": "C15.1",
+   "mm": 1.53,
+   "vias": 0
+  },
+  {
+   "kind": "supply",
+   "net": "VBUS",
+   "from": "U3.1",
+   "to": "C102.1",
+   "mm": 2.96,
+   "vias": 0
+  },
+  {
+   "kind": "supply",
+   "net": "3V3",
+   "from": "U3.5",
+   "to": "C108.1",
+   "mm": 1.71,
+   "vias": 0
+  },
+  {
+   "kind": "supply",
+   "net": "3V3",
+   "from": "U5.15",
+   "to": "C110.1",
+   "mm": 1.36,
+   "vias": 0
+  },
+  {
+   "kind": "decoupling",
+   "net": "3V3",
+   "from": "U5.16",
+   "to": "C112.1",
+   "mm": 2.29,
+   "vias": 0
+  },
+  {
+   "kind": "supply",
+   "net": "VBUS",
+   "from": "U8.1",
+   "to": "C130.1",
+   "mm": 2.69,
+   "vias": 0
+  },
+  {
+   "kind": "decoupling",
+   "net": "AUD_5V",
+   "from": "U8.6",
+   "to": "C114.1",
+   "mm": 2.08,
+   "vias": 0
+  },
+  {
+   "kind": "decoupling",
+   "net": "AUD_DVDD",
+   "from": "U6.35",
+   "to": "C115.1",
+   "mm": 4.54,
+   "vias": 0
+  },
+  {
+   "kind": "decoupling",
+   "net": "AUD_AVDD",
+   "from": "U6.29",
+   "to": "C140.1",
+   "mm": 2.36,
+   "vias": 0
+  },
+  {
+   "kind": "decoupling",
+   "net": "AUD_AVDD",
+   "from": "U6.34",
+   "to": "C117.1",
+   "mm": 3.68,
+   "vias": 0
+  },
+  {
+   "kind": "codec_ref",
+   "net": "DREG18",
+   "from": "U6.7",
+   "to": "C118.1",
+   "mm": 2.43,
+   "vias": 0
+  },
+  {
+   "kind": "codec_ref",
+   "net": "DREG33",
+   "from": "U6.8",
+   "to": "C119.1",
+   "mm": 2.43,
+   "vias": 0
+  },
+  {
+   "kind": "codec_ref",
+   "net": "AREG36",
+   "from": "U6.39",
+   "to": "C120.1",
+   "mm": 2.31,
+   "vias": 0
+  },
+  {
+   "kind": "codec_ref",
+   "net": "VREF",
+   "from": "U6.27",
+   "to": "C121.1",
+   "mm": 3.44,
+   "vias": 0
+  },
+  {
+   "kind": "codec_ref",
+   "net": "LOBS",
+   "from": "U6.31",
+   "to": "C122.1",
+   "mm": 4.57,
+   "vias": 0
+  },
+  {
+   "kind": "supply",
+   "net": "AMP_5V",
+   "from": "U7.14",
+   "to": "C133.1",
+   "mm": 2.02,
+   "vias": 0
+  },
+  {
+   "kind": "charge_pump",
+   "net": "AMP_VDDH",
+   "from": "U7.12",
+   "to": "C134.1",
+   "mm": 3.21,
+   "vias": 0
+  },
+  {
+   "kind": "charge_pump",
+   "net": "AMP_VSS",
+   "from": "U7.8",
+   "to": "C135.1",
+   "mm": 2.2,
+   "vias": 0
+  },
+  {
+   "kind": "charge_pump",
+   "net": "AMP_CPP",
+   "from": "U7.11",
+   "to": "C136.1",
+   "mm": 1.97,
+   "vias": 0
+  },
+  {
+   "kind": "charge_pump",
+   "net": "AMP_CPN",
+   "from": "U7.9",
+   "to": "C136.2",
+   "mm": 1.97,
    "vias": 0
   },
   {
@@ -6948,7 +7015,7 @@
    "net": "XIN",
    "from": "U1.20",
    "to": "Y1.1",
-   "mm": 7.41,
+   "mm": 7.24,
    "vias": 0
   },
   {
@@ -6956,7 +7023,7 @@
    "net": "XOUT",
    "from": "U1.21",
    "to": "R1.1",
-   "mm": 4.65,
+   "mm": 4.06,
    "vias": 0
   },
   {
@@ -6964,7 +7031,7 @@
    "net": "XOUT_X",
    "from": "R1.2",
    "to": "Y1.3",
-   "mm": 2.46,
+   "mm": 2.28,
    "vias": 0
   },
   {
@@ -6972,7 +7039,7 @@
    "net": "XIN",
    "from": "Y1.1",
    "to": "C13.1",
-   "mm": 2.93,
+   "mm": 2.52,
    "vias": 0
   },
   {
@@ -6980,7 +7047,23 @@
    "net": "XOUT_X",
    "from": "Y1.3",
    "to": "C14.1",
-   "mm": 1.45,
+   "mm": 1.27,
+   "vias": 0
+  },
+  {
+   "kind": "crystal",
+   "net": "HUB_XI",
+   "from": "U5.2",
+   "to": "Y2.1",
+   "mm": 1.91,
+   "vias": 0
+  },
+  {
+   "kind": "crystal",
+   "net": "HUB_XO",
+   "from": "U5.1",
+   "to": "Y2.3",
+   "mm": 7.73,
    "vias": 0
   },
   {
@@ -6988,7 +7071,7 @@
    "net": "RP_DP",
    "from": "U1.47",
    "to": "R5.1",
-   "mm": 3.35,
+   "mm": 4.39,
    "vias": 0
   },
   {
@@ -6996,7 +7079,39 @@
    "net": "RP_DN",
    "from": "U1.46",
    "to": "R6.1",
-   "mm": 4.15,
+   "mm": 5.04,
+   "vias": 0
+  },
+  {
+   "kind": "usb_termination",
+   "net": "CM_DP",
+   "from": "U6.43",
+   "to": "R110.2",
+   "mm": 1.69,
+   "vias": 0
+  },
+  {
+   "kind": "usb_termination",
+   "net": "CM_DN",
+   "from": "U6.44",
+   "to": "R111.2",
+   "mm": 1.69,
+   "vias": 0
+  },
+  {
+   "kind": "usb_hs",
+   "net": "USB_DP",
+   "from": "J1.A6",
+   "to": "U5.12",
+   "mm": 15.1,
+   "vias": 0
+  },
+  {
+   "kind": "usb_hs",
+   "net": "USB_DN",
+   "from": "J1.B7",
+   "to": "U5.11",
+   "mm": 15.93,
    "vias": 0
   },
   {
@@ -7004,31 +7119,31 @@
    "net": "MCU_DP",
    "from": "R5.2",
    "to": "U5.6",
-   "mm": 38.11,
-   "vias": 2
+   "mm": 35.42,
+   "vias": 0
   },
   {
    "kind": "usb_fs",
    "net": "MCU_DN",
    "from": "R6.2",
    "to": "U5.5",
-   "mm": 35.78,
-   "vias": 2
-  },
-  {
-   "kind": "codec_avdd",
-   "net": "AUD_AVDD",
-   "from": "U6.29",
-   "to": "C140.1",
-   "mm": 1.84,
+   "mm": 32.71,
    "vias": 0
   },
   {
-   "kind": "codec_avdd",
-   "net": "AUD_AVDD",
-   "from": "U6.34",
-   "to": "C117.1",
-   "mm": 4.42,
+   "kind": "usb_fs",
+   "net": "AUD_DP",
+   "from": "R110.1",
+   "to": "U5.4",
+   "mm": 110.24,
+   "vias": 0
+  },
+  {
+   "kind": "usb_fs",
+   "net": "AUD_DN",
+   "from": "R111.1",
+   "to": "U5.3",
+   "mm": 108.47,
    "vias": 0
   },
   {
@@ -7036,7 +7151,7 @@
    "net": "HP_L",
    "from": "J3.T",
    "to": "D105.1",
-   "mm": 3.8,
+   "mm": 3.78,
    "vias": 0
   },
   {
@@ -7044,7 +7159,7 @@
    "net": "HP_R",
    "from": "J3.R1",
    "to": "D106.1",
-   "mm": 3.8,
+   "mm": 3.78,
    "vias": 0
   },
   {
@@ -7058,10 +7173,10 @@
   {
    "kind": "vbus_clamp",
    "net": "VBUS",
-   "from": "J1.A4",
+   "from": "J1.A9",
    "to": "D108.1",
-   "mm": 7.46,
-   "vias": 2
+   "mm": 3.92,
+   "vias": 0
   }
  ]
 }

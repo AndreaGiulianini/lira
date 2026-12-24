@@ -23,7 +23,7 @@ import time
 import zipfile
 from pathlib import Path
 
-DATE = os.environ.get("NEUTRAL_DATE", "2026-10-15")  # YYYY-MM-DD; the pinned build instant is DATE 00:00:00
+DATE = os.environ.get("NEUTRAL_DATE", "2026-12-24")  # YYYY-MM-DD; the pinned build instant is DATE 00:00:00
 Y, M, D = (int(x) for x in DATE.split("-"))
 ISO = DATE.encode()
 PDF = ("D:%04d:%02d:%02d:00:00:00" % (Y, M, D)).encode()
@@ -43,7 +43,7 @@ HAS_TIME = re.compile(rb"\d{2}:\d{2}:\d{2}")
 SKIP = ("/.git/", "/.venv/", "/target/", "/__pycache__/")
 # only these can carry a timestamp field; skipping the rest keeps the walk over build/ fast
 EXTS = {".txt", ".rpt", ".svg", ".step", ".stp", ".pdf", ".zip", ".gbr", ".gtl", ".gbl", ".gts", ".gbs",
-        ".gto", ".gbo", ".gtp", ".gbp", ".gm1", ".drl", ".gbrjob", ".dsn", ".ses", ".json", ".csv",
+        ".gto", ".gbo", ".gtp", ".gbp", ".gm1", ".drl", ".gbrjob", ".json", ".csv",
         ".toml", ".md", ".net", ".xml", ".kicad_sch", ".kicad_pcb", ".kicad_pro", ".kicad_prl", ".dxf"}
 
 

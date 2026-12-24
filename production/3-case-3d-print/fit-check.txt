@@ -3,6 +3,12 @@ WARN O  bottom-right: overhang 50 deg from vertical, 8 mm2 at slab x 348.2..354.
 WARN W  bottom-right: wall 0.93-0.99 mm over 2 mm2 at slab x 232.8..233.7 y 99.9..100.1 z -20.2..-20.2
 PASS A  plate + PCB unit, bottom body and top frame all come together straight (0.3 mm clearance)
 PASS C  no inside part within 0.3 mm of a printed piece
+PASS K  FR4 and printed plate: an opening on each of the 65 switches and stabilizer housings of the PCB
+PASS K  printed plate: 1.50-1.50 mm thick around the switches (clips want 1.4-1.6)
+PASS K  printed plate: 1.60-1.60 mm thick at its 9 screws, like the FR4 one
+PASS K  printed plate: ribs 1.00 mm above the PCB
+PASS K  printed plate: 0.20 mm between the two pieces along their stepped seam
+PASS K  printed plate: both pieces go into the case like the FR4 plate and touch nothing else
 PASS O  bottom-left: 226.4 x 127.8 x 31.0 mm on a 256 mm bed
 PASS O  bottom-left: ledge 0.0 mm wide, supported on one side only, 13 mm2 at slab x -22.0..-16.4 y -28.6..-22.5 z -20.4..-18.1
 PASS O  bottom-left: bridge 1.9 mm, 9 mm2 at slab x 196.8..204.4 y 67.3..69.5 z -23.1..-22.5
@@ -88,4 +94,4 @@ PASS S  bolt at 265.0,87.2: plate tab -8.10..-6.50 clamped between boss top -8.1
 PASS W  bottom-left: no wall thinner than 1.2 mm (161389 samples)
 PASS W  top-left: no wall thinner than 1.2 mm (61966 samples)
 PASS W  top-right: no wall thinner than 1.2 mm (61460 samples)
-0 FAIL, 3 WARN, 87 PASS
+0 FAIL, 3 WARN, 93 PASS

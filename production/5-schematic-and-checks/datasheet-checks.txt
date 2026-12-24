@@ -1,38 +1,19 @@
 ====================================================================================================
-check_circuit.py - build/netlist.json (design=Lira (wired, RP2040) variant=?)
+check_circuit.py - Lira, build/netlist.json
 ====================================================================================================
 [PASS] N00  netlist self-consistency (parts vs nets tables)
        source: netlist structure (no datasheet needed)
-       - 213 parts, 147 nets
-[SKIP] M01  E73 ground pads
-       source: E73-2G4M08S1C_C356849.pdf p.7 (ch.3 pin table, nRF52840 ball per pin)
-       - no E73-2G4M08S1C module found
-[SKIP] M02  E73 VDD/VDDH supply
-       source: nrf52840_ps_a.pdf 5.3.1 p.61 (normal voltage mode = VDD shorted to VDDH), 5.3.8 p.80 (VDD 1.7-3.6 V), 9 p.612 Table 173 (VDD abs max 3.9 V)
-[SKIP] M03  E73 VBUS pin
-       source: nrf52840_ps_a.pdf 5.3.2 p.66 (5 V on VBUS for USB), 8 p.611 (VBUS 4.35-5.5 V), 9 p.612 (VBUS abs max 5.8 V), 7.1 p.577 (AD2 VBUS, AD4 D-, AD6 D+), 7.3 p.583 (series resistor on VBUS recommended for new designs)
-[SKIP] M04  E73 D+/D- USB data lines
-       source: nrf52840_ps_a.pdf 5.3.2 p.66 (5 V on VBUS for USB), 8 p.611 (VBUS 4.35-5.5 V), 9 p.612 (VBUS abs max 5.8 V), 7.1 p.577 (AD2 VBUS, AD4 D-, AD6 D+), 7.3 p.583 (series resistor on VBUS recommended for new designs)
-[SKIP] M05  SWDIO/SWDCLK
-       source: nrf52840_ps_a.pdf 4.8.1 p.51 (SWDIO internal pull-up, SWDCLK internal pull-down), p.53 (Rpull 13 kOhm), 7.1 p.577 (AA24 SWDCLK, AC24 SWDIO)
-[SKIP] M06  RESET pin
-       source: nrf52840_ps_a.pdf 5.3.6.2 p.69 (pin reset), 7.1 p.577 (AC13 P0.18 configurable as nRESET), p.81 (tPINR vs capacitance on the reset pin); bluemicro_nrf52840_board.h (BUTTON_DFU = P0.18, BUTTON_PULL = PULLUP)
-[SKIP] M07  32.768 kHz crystal and load capacitors
-       source: nrf52840_ps_a.pdf 5.4.2.4 p.86-87 (Fig.23: C1/C2 from XL1/XL2 to GND, equal values, CL per crystal datasheet), 5.4.4.3 p.97 (CL 12.5 pF, C0 <=2 pF, ESR <=100 kOhm, drive 0.5 uW, Cpin 4 pF); C32346.pdf p.1 (Epson FC-135 Q13FC13500004: CL 12.5 pF, ESR 70 kOhm max, C0 1 pF, drive level 0.5 uW max)
-[SKIP] M08  NFC pins
-       source: nrf52840_ps_a.pdf 6.14.3 p.209 (NFC1/NFC2 shared with P0.09/P0.10, UICR NFCPINS selects GPIO use), 7.1 p.576 (L24 P0.09/NFC1, J24 P0.10/NFC2)
-[SKIP] M09  DCCH pin
-       source: nrf52840_ps_a.pdf 5.3.1.1 p.61-62 (LC filter needed only when a DC/DC regulator is enabled; Fig.13 normal voltage mode, LDO only), 7.3 p.583-590 (reference circuits)
-[PASS] M10  no GPIO / signal pin tied to a power rail, no two RP2040 pins shorted together
-       source: rp2040-datasheet.pdf 1.4.2 Table 1 p.11-12 (pin functions; GND 'single external ground connection' = the central pad; TESTEN 'Factory test mode pin. Tie to GND'), 5.5.2 Tables 614-621 p.612-614 (QFN-56 numbers 1-56, 57 = GND pad; QSPI_SS = QSPI_CSn, SWDIO = 'SWD'; reset state: pull-down on GPIO, TESTEN, QSPI_SCLK; pull-up on QSPI_CSn, SWCLK, SWDIO, RUN), 5.1 p.607 (ePad smaller than usual), 5.1.2 Fig.167 p.608 (recommended footprint: 3.20 mm ePad)
-       - 25 of 30 GPIOs connected: ['GPIO0', 'GPIO1', 'GPIO2', 'GPIO3', 'GPIO4', 'GPIO5', 'GPIO6', 'GPIO7', 'GPIO8', 'GPIO9', 'GPIO10', 'GPIO11', 'GPIO12', 'GPIO13', 'GPIO18', 'GPIO19', 'GPIO20', 'GPIO21', 'GPIO22', 'GPIO23', 'GPIO24', 'GPIO25', 'GPIO26', 'GPIO27', 'GPIO29']
-       - XIN/XOUT, SWD, RUN, USB and the six QSPI pins each on a net of their own
-[PASS] M11  no pull-up above IOVDD into an RP2040 pin (divider / LED analysis vs VIH max IOVDD + 0.3 V, abs max IOVDD + 0.5 V)
-       source: rp2040-datasheet.pdf 5.5.2.1 Table 614 p.612 (GPIO0-25 Digital IO (FT), GPIO26-29 Digital IO / Analogue, not FT; drive 2/4/8/12 mA, default 4 mA), 5.5.3.1 Table 622 p.614 (VPIN abs max IOVDD + 0.5 V), 5.5.3.4 Table 625 p.615-616 (VIH max IOVDD + 0.3 V; VOH >= 2.62 V at the selected drive current, 3.3 V; RPU / RPD 50-80 kOhm; IIOVDD_MAX = IIOVSS_MAX = 50 mA for all GPIO and QSPI pins together), 5.5.3.5 p.617
-       - pin GPIO29/ADC3 (41): divider 22k / 27k from VBUS -> 3.03 V max (VIH max 3.6 V, abs max 3.8 V)
-       - RP2040 I/O level = IOVDD = 3.3 V: VIH max IOVDD + 0.3 V, abs max IOVDD + 0.5 V (Tables 622 / 625); GPIO0-25, RUN and SWD are fault tolerant, GPIO26-29 (ADC) are not (Table 614)
-[SKIP] M12  module symbol pin names
-       source: E73-2G4M08S1C_C356849.pdf p.7 (ch.3 pin table, nRF52840 ball per pin)
+       - 210 parts, 144 nets
+[PASS] N01  no floating pin, no net with a single pin, no self-shorted part
+       source: netlist structure (no datasheet needed)
+       - U1 (RP2040), open and allowed to be: 15 GPIO12, 16 GPIO13, 17 GPIO14, 18 GPIO15, 28 GPIO17
+       - SW101 (BOOT), open and allowed to be: 2 2, 3 3
+       - SW102 (RESET), open and allowed to be: 2 2, 3 3
+       - J1 (USB-C), open and allowed to be: A8 SBU1, B8 SBU2
+       - U3 (AP2112K-3.3), open and allowed to be: 4 NC
+       - U5 (CH334P), open and allowed to be: 7 DM2, 8 DP2, 9 DM1, 10 DP1, 13 RESET#/CDP, 14 PGANG
+       - U6 (HS-100B), open and allowed to be: 1 DR, 2 DW, 3 SK, 4 CS, 5 MUTER, 9 NC, 11 LEDO, 13 NC, 14 NC, 15 NC, 16 NC, 17 MUTEP, 18 NC, 19 LEDR, 21 NC, 22 NC, 23 NC, 24 NC, 37 NC, 38 NC, 41 VOLUP, 42 PDSW, 45 NC, 46 NC, 47 VOLDN, 48 NC
+       - U8 (TPS22919), open and allowed to be: 4 NC
 [PASS] Q01  RP2040 symbol pad numbers / names agree with the datasheet QFN-56 table (57 = the ground pad)
        source: rp2040-datasheet.pdf 1.4.2 Table 1 p.11-12 (pin functions; GND 'single external ground connection' = the central pad; TESTEN 'Factory test mode pin. Tie to GND'), 5.5.2 Tables 614-621 p.612-614 (QFN-56 numbers 1-56, 57 = GND pad; QSPI_SS = QSPI_CSn, SWDIO = 'SWD'; reset state: pull-down on GPIO, TESTEN, QSPI_SCLK; pull-up on QSPI_CSn, SWCLK, SWDIO, RUN), 5.1 p.607 (ePad smaller than usual), 5.1.2 Fig.167 p.608 (recommended footprint: 3.20 mm ePad)
        - U1 (RP2040): footprint Package_DFN_QFN:QFN-56-1EP_7x7mm_P0.4mm_EP3.2x3.2mm, LCSC C2040
@@ -100,7 +81,6 @@ check_circuit.py - build/netlist.json (design=Lira (wired, RP2040) variant=?)
        - RUN (26) -> RESET
        - R4 10k pull-up to IOVDD (on top of the internal one): 0.33 mA while the button is held
        - SW102: push button RUN -> GND = reset (pad pairing in R01)
-       - TP5: test point / header (an external reset or probe can pull RUN low)
        - RUN is a fault-tolerant input (Table 619): a reset line from a probe is safe even with the board off
 [PASS] Q10  RP2040 SWCLK (24) / SWDIO (25): test points or a header only (internal pull-ups), GND and 3.3 V for the probe
        source: rp2040-datasheet.pdf 1.4.2 p.11 (SWCLK / SWDIO: debug access, can download code), Table 618 p.613 (SWCLK 24, SWDIO 'SWD' 25, both pull-up), 2.8.1 p.130 (code is normally loaded over USB by the boot ROM); pico-datasheet.pdf 4.8 p.23 (internal pull-ups on SWDIO and SWCLK, nominally 60 kOhm)
@@ -128,24 +108,14 @@ check_circuit.py - build/netlist.json (design=Lira (wired, RP2040) variant=?)
        - total <= 263 mA vs U3 IOUT(MAX) >= 600 mA (p.8): OK
        - headroom: VBUS 4.75 V (USB 2.0 low end) - 3.35 V = 1.40 V >> dropout 400 mV max at 600 mA (p.8)
        - dissipation at this bound: (5.5 V - 3.3 V) x 263 mA = 0.58 W x 184 C/W = +106 C; TJ <= +150 C (p.3) for ambient up to 44 C
-[SKIP] C01  MCP73831: pinout, VDD on VBUS (3.75-6 V, abs max 7 V), VSS on GND, VBAT on the battery net, 4.20 V option
-       source: MCP73831_C424093.pdf p.1 (Package Types, SOT-23-5: 1 STAT, 2 VSS, 3 VBAT, 4 VDD, 5 PROG), p.11 Table 3-1 (pin functions), p.3 (abs max VDD 7.0 V, all other pins -0.3..VDD+0.3 V; VDD 3.75-6 V; VREG 4.168/4.20/4.232 V for MCP7383X-2), p.11 3.1 ([VREG+0.3 V] to 6 V recommended), p.26 (product ID: -2ACI = 4.20 V, option AC: IPREG 10 %, VPTH 66.5 %, ITERM 7.5 %, VRTH 96.5 %)
-       - no MCP73831 charger in this netlist
-[SKIP] C02  MCP73831 VDD: bypass >= 4.7 uF and a transient clamp on the hot-pluggable USB input
-       source: MCP73831_C424093.pdf p.11 3.1 (VDD: bypass to VSS with a minimum of 4.7 uF), p.18 6.1.1.2 (input overvoltage protection must be used with hot-pluggable sources, USB cables included: a transzorb from V+ to 0 V), p.17 Fig.6-1 (SMAJ5.0A); usblc6.pdf p.2 (VBUS-GND breakdown >= 6 V at 1 mA)
-       - no MCP73831 charger in this netlist
-[SKIP] C03  MCP73831 PROG: RPROG to GND within 2-67 kOhm -> charge current, jumper options, switch rating, heat
-       source: MCP73831_C424093.pdf p.15 5.1.2 (IREG [mA] = 1000 V / RPROG [kOhm]), p.4 (RPROG charge range 2-67 kOhm, shutdown impedance 70-200 kOhm), p.3 (IREG 90-110 mA at 10k, 450-550 mA at 2k), p.13 4.3 / p.15 5.2.2 (PROG open = charger disabled), p.18 6.1.1.3 (P = (VDDMAX - VPTHMIN) * IREGMAX), p.5 (SOT-23-5 theta-JA 230 C/W), p.14 Fig.4-2 (thermal regulation); C221660.pdf p.1 (slide switch 0.3 A)
-       - no MCP73831 charger in this netlist
-[SKIP] C04  MCP73831 STAT tri-state output: LED wiring and current in the L / H / Hi-Z states, no 5 V into a GPIO
-       source: MCP73831_C424093.pdf p.15 5.2.1 Table 5-1 (STAT: shutdown Hi-Z, no battery Hi-Z, preconditioning / fast charge / constant voltage L, charge complete H on the MCP73831), p.4 (STAT sink <= 25 mA, VOL 0.4 V typ / 1 V max at 4 mA; source <= 35 mA, VOH VDD-0.4 V typ / VDD-1 V min at 4 mA; Hi-Z leakage <= 1 uA), p.11 3.3 (LED or pull-up to a host MCU), p.13 Fig.4-1
-       - no MCP73831 charger in this netlist
-[SKIP] C05  MCP73831 VBAT capacitor >= 4.7 uF (loop stability with the battery disconnected)
-       source: MCP73831_C424093.pdf p.11 3.2 (VBAT: bypass to VSS with a minimum of 4.7 uF to ensure loop stability when the battery is disconnected), p.18 6.1.1.4 (stable with or without battery; 4.7 uF at the output usually sufficient up to 500 mA, any ESR)
-       - no MCP73831 charger in this netlist
-[SKIP] C06  MCP73831 battery detection: > 7 MOhm on VBAT with the cell disconnected (STAT Hi-Z, LED off)
-       source: MCP73831_C424093.pdf p.13 4.2 (battery detection: 6 uA typ sourced by VBAT; VBAT >= VREG + 100 mV -> no battery; 'in order to correctly detect a battery insertion, the impedance seen by the VBAT pin before the battery is connected must be greater than 7 MOhm due to the minimum battery detection current of 0.6 uA'), p.4 (IBAT_DET 0.6 uA min / 6 uA typ; ZNO_BAT 7 MOhm min; charge-complete output current -5.5 uA typ), p.5 (tTERM 0.4-3.2 ms), p.15 Table 5-1 (no battery: STAT Hi-Z), p.26 (option AC: recharge at 96.5 % of VREG)
-       - no MCP73831 charger in this netlist
+[PASS] Q13  no GPIO / signal pin tied to a power rail, no two RP2040 pins shorted together
+       source: rp2040-datasheet.pdf 1.4.2 Table 1 p.11-12 (pin functions; GND 'single external ground connection' = the central pad; TESTEN 'Factory test mode pin. Tie to GND'), 5.5.2 Tables 614-621 p.612-614 (QFN-56 numbers 1-56, 57 = GND pad; QSPI_SS = QSPI_CSn, SWDIO = 'SWD'; reset state: pull-down on GPIO, TESTEN, QSPI_SCLK; pull-up on QSPI_CSn, SWCLK, SWDIO, RUN), 5.1 p.607 (ePad smaller than usual), 5.1.2 Fig.167 p.608 (recommended footprint: 3.20 mm ePad)
+       - 25 of 30 GPIOs connected: ['GPIO0', 'GPIO1', 'GPIO2', 'GPIO3', 'GPIO4', 'GPIO5', 'GPIO6', 'GPIO7', 'GPIO8', 'GPIO9', 'GPIO10', 'GPIO11', 'GPIO16', 'GPIO18', 'GPIO19', 'GPIO20', 'GPIO21', 'GPIO22', 'GPIO23', 'GPIO24', 'GPIO25', 'GPIO26', 'GPIO27', 'GPIO28', 'GPIO29']
+       - XIN/XOUT, SWD, RUN, USB and the six QSPI pins each on a net of their own
+[PASS] Q14  no pull-up above IOVDD into an RP2040 pin (divider / LED analysis vs VIH max IOVDD + 0.3 V, abs max IOVDD + 0.5 V)
+       source: rp2040-datasheet.pdf 5.5.2.1 Table 614 p.612 (GPIO0-25 Digital IO (FT), GPIO26-29 Digital IO / Analogue, not FT; drive 2/4/8/12 mA, default 4 mA), 5.5.3.1 Table 622 p.614 (VPIN abs max IOVDD + 0.5 V), 5.5.3.4 Table 625 p.615-616 (VIH max IOVDD + 0.3 V; VOH >= 2.62 V at the selected drive current, 3.3 V; RPU / RPD 50-80 kOhm; IIOVDD_MAX = IIOVSS_MAX = 50 mA for all GPIO and QSPI pins together), 5.5.3.5 p.617
+       - pin GPIO29/ADC3 (41): divider 22k / 27k from VBUS -> 3.03 V max (VIH max 3.6 V, abs max 3.8 V)
+       - RP2040 I/O level = IOVDD = 3.3 V: VIH max IOVDD + 0.3 V, abs max IOVDD + 0.5 V (Tables 622 / 625); GPIO0-25, RUN and SWD are fault tolerant, GPIO26-29 (ADC) are not (Table 614)
 [PASS] L01  AP2112K-3.3: VIN/GND/EN/NC/VOUT wiring, EN level
        source: C51118.pdf (AP2112) p.2 (SOT25 pins: 1 VIN, 2 GND, 3 EN, 4 NC, 5 VOUT; typical application CIN = COUT = 1 uF), p.1 (stable with 1.0 uF ceramic)
        - U3 (AP2112K-3.3): VIN(1) VBUS | GND(2) GND | EN(3) VBUS | NC(4) <unconnected> | VOUT(5) 3V3[=VDD]
@@ -155,28 +125,18 @@ check_circuit.py - build/netlist.json (design=Lira (wired, RP2040) variant=?)
        - U3: CIN ['C102', 'C130'] = 2uF ; COUT ['C1', 'C3', 'C5', 'C6', 'C8', 'C11', 'C15', 'C108', 'C103', 'C110', 'C112'] = 8.4uF
 [PASS] L03  AP2112K-3.3: input voltage within 2.5-6.0 V, output feeds the RP2040
        source: C51118.pdf (AP2112) p.3 (abs max VCC 6.5 V, recommended VIN 2.5-6.0 V), p.8 (AP2112-3.3: VOUT 3.3 V +-1.5 %, dropout 250 mV typ at 600 mA, VEN high >= 1.5 V, low <= 0.4 V, EN pull-down 3 MOhm)
-       - U3: VIN = VBUS, max 5.5 V (USB-C tolerance) <= 6.0 V recommended / 6.5 V abs max; min 4.75 V (USB 2.0) leaves 1.45 V of headroom over 3.3 V >> the dropout (250 mV typ at 600 mA, p.8); no battery
-[SKIP] P01  Schottky VBUS -> VIN
-       source: C8598.pdf (B5819W) p.1 (marking bar = cathode; IO 1 A, VRRM 40 V, VF 0.6 V at 1 A)
-       - no B5819W / 1N5819 found
-[SKIP] P02  P-MOSFET battery switch
-       source: C10487.pdf (Si2301CDS) p.1 (SOT-23: 1 G, 2 S, 3 D; VDS -20 V, VGS +-8 V), p.2 (VGS(th) -0.4..-1 V, body diode VSD -0.8 V), p.7 (AN807: pin 1 gate, pin 2 source, pin 3 drain)
-       - no SI2301 found
-[PASS] P03  power rails GND/VBUS/VIN/VBAT/VDD are distinct nets, no hard bridge between them
+       - U3: VIN = VBUS, max 5.5 V (USB-C tolerance) <= 6.0 V recommended / 6.5 V abs max; min 4.75 V (USB 2.0) leaves 1.45 V of headroom over 3.3 V >> the dropout (250 mV typ at 600 mA, p.8)
+[PASS] P01  power rails GND / VBUS / VDD (3.3 V) / VAUD (the sound card's 5 V) are distinct nets, no hard bridge between them, one bead per filtered supply
        source: netlist structure (no datasheet needed)
        - GND = GND
        - VBUS = VBUS
        - VDD = 3V3
        - VAUD = AUD_5V
-[SKIP] P04  back-feed paths
-       source: C10487.pdf (Si2301CDS) p.1 (SOT-23: 1 G, 2 S, 3 D; VDS -20 V, VGS +-8 V), p.2 (VGS(th) -0.4..-1 V, body diode VSD -0.8 V), p.7 (AN807: pin 1 gate, pin 2 source, pin 3 drain)
-[SKIP] P05  battery connector / power switch
-       source: C295747.pdf (JST PH) p.1 (2 A rating; 'Circuit No.1' marking on the SM4 footprint)
-       - no 2-pin battery connector found
-[SKIP] P06  battery voltage divider
-       source: nrf52840_ps_a.pdf 6.23 p.376 (inputs AIN0-AIN7), 6.23.1.1 p.377-378 Fig.147 (the SAADC connects a sample capacitor to the input for TACQ) and Table 95 (max source resistance per TACQ, 800 kOhm at 40 us, for a resistive source), 6.23.2 p.379 (gain 1/6 + 0.6 V reference = 3.6 V range, AIN <= VDD), 6.23.10 p.397 (CSAMPLE 2.5 pF at maximum gain = the largest, RINPUT > 1 MOhm, tACQ table), p.398 (RLADDER 160 kOhm); Nordic DevZone blog 'Measuring Lithium battery voltage with nRF52' (O. Bauck, 2016-05-23: reservoir Cext = Csample x 2^12 ~ 10 nF, R1 4M / R2 10M, TACQ 3 us, SAADC input seen as 1/(fsample Csample))
+       - AMP_5V: VAUD behind ['L105']
+       - AUD_AVDD: VAUD behind ['L101']
+       - AUD_DVDD: VAUD behind ['L102']
 [PASS] U01  USB-C receptacle: VBUS/GND/D+/D- pads, 5.1k on CC1 and CC2, SBU open, shield
-       source: C165948.pdf (HRO TYPE-C-31-M-12) p.1 pin table (A1/B1/A12/B12 GND, A4/A9/B4/B9 VBUS, A5 CC1, B5 CC2, A6/B6 DP, A7/B7 DN, A8/B8 SBU; 5 A / 20 V rating); USB Type-C specification (sink: Rd = 5.1 kOhm +-10 % on each CC) - not in the datasheet set
+       source: C165948.pdf (HRO TYPE-C-31-M-12) p.1 pin table (A1/B1/A12/B12 GND, A4/A9/B4/B9 VBUS, A5 CC1, B5 CC2, A6/B6 DP, A7/B7 DN, A8/B8 SBU; 5 A / 20 V rating); USB Type-C specification (sink: Rd = 5.1 kOhm +-10 % on each CC)
        - J1 (USB-C)
        - VBUS pads ['A4', 'A9', 'B4', 'B9'] -> ['VBUS'] ; GND pads ['A1', 'A12', 'B1', 'B12'] -> ['GND']
        - CC1 (A5): Rd R108 5.1k to GND (USB-C sink, 5.1k +-10 %)
@@ -186,249 +146,232 @@ check_circuit.py - build/netlist.json (design=Lira (wired, RP2040) variant=?)
 [PASS] U02  USBLC6-2SC6 at the receptacle: I/O1 = pins 1+6, I/O2 = pins 3+4 on the connector D+/D-, pin 2 GND, pin 5 VBUS
        source: usblc6.pdf p.1 Fig.1 (SOT23-6L: 1 I/O1, 2 GND, 3 I/O2, 4 I/O2, 5 VBUS, 6 I/O1), p.2 (VBR VBUS-GND 6 V min, leakage 150 nA at 5.25 V), p.5-6 (place next to the connector, short tracks), p.9 Fig.18 (100 nF on VBUS)
        - U4 (USBLC6-2SC6): 1 USB_DP | 2 GND | 3 USB_DN | 4 USB_DN | 5 VBUS | 6 USB_DP
-       - I/O1/I/O2 on the receptacle D+/D- nets (USB_DP, USB_DN) = the hub upstream lines (U03)
+       - I/O1/I/O2 on the receptacle's D+/D- nets (USB_DP, USB_DN) = the hub's upstream lines (U03)
        - pin 5 on VBUS: rail-to-rail clamp referenced to 5 V (VBR 6 V min, leakage 150 nA at 5.25 V)
-       - layout: place next to the receptacle with short tracks (p.5-6); 100 nF on VBUS suggested (p.9)
 [PASS] U03  USB through the hub: receptacle -> ESD -> hub upstream DPU/DMU; each used downstream port a D+/D- pair to one device; only datasheet-allowed series parts
-       source: CH334_C5373042.pdf p.1 (USB 2.0 hub: upstream HS/FS with a built-in 1.5 kOhm pull-up, downstream ports with built-in host pull-downs), p.4 Table 1-3 (DPU/DMU upstream D+/D-, DPn/DMn downstream port n), p.19 4.1 (USB pins -0.4..VDD33+0.4 V), p.29 6.5 (ESD protection advised on every USB signal); nrf52840_ps_a.pdf 7.3 p.585 Fig.210 (D+/D- wired straight to the USB connector, no series parts); CM108B_appnotes_v1.50.pdf p.9 3.5 (series resistors for PHY impedance matching, 39 Ohm in the figure) and C-Media demo board v1.33 sheet 4 (R4/R66 22 Ohm, C1/C2 100 pF); rp2040-datasheet.pdf 1.4.2 p.11 ('A 27 Ohm series termination resistor is required on each pin, but bus pull-ups and pull-downs are provided internally'), Tables 614 / 620 p.612 / p.614 (USB_DP 47, USB_DM 46, power domain USB_VDD), Table 626 p.616-617 (USB IO levels), 4.1.2.10 p.394 (VBUS detect / enable / overcurrent GPIOs optional: 'VBUS detect can be forced in USB_PWR'); hardware-design-with-rp2040.pdf 2.4.1 p.11 (27 Ohm placed close to the chip; 90 Ohm differential over ground); pico-datasheet.pdf 4.7 p.23, Fig.19 p.25 (R12/R13 27R)
+       source: CH334_C5373042.pdf p.1 (USB 2.0 hub: upstream HS/FS with a built-in 1.5 kOhm pull-up, downstream ports with built-in host pull-downs), p.4 Table 1-3 (DPU/DMU upstream D+/D-, DPn/DMn downstream port n), p.19 4.1 (USB pins -0.4..VDD33+0.4 V), p.29 6.5 (ESD protection advised on every USB signal); rp2040-datasheet.pdf 1.4.2 p.11 ('A 27 Ohm series termination resistor is required on each pin, but bus pull-ups and pull-downs are provided internally'), Tables 614 / 620 p.612 / p.614 (USB_DP 47, USB_DM 46, power domain USB_VDD), Table 626 p.616-617 (USB IO levels), 4.1.2.10 p.394 (VBUS detect / enable / overcurrent GPIOs optional: 'VBUS detect can be forced in USB_PWR'); hardware-design-with-rp2040.pdf 2.4.1 p.11 (27 Ohm placed close to the chip; 90 Ohm differential over ground); pico-datasheet.pdf 4.7 p.23, Fig.19 p.25 (R12/R13 27R)
        - U5 (CH334P) upstream: DPU(12) -> USB_DP ; DMU(11) -> USB_DN
        - receptacle A6/B6 -> DPU, A7/B7 -> DMU; 1.5 kOhm upstream pull-up inside the hub (CH334 p.1)
        - port 1 (DP1 pin 10 / DM1 pin 9): unused, left open (host pull-downs inside, CH334 p.1)
-       - port 2 -> codec U6 (CM108B): D+ <- DP2, D- <- DM2 ; DP2 via R110 22 Ohm; DM2 via R111 22 Ohm (C-Media demo board R4/R66 22 Ohm, app note 3.5 39 Ohm)
+       - port 2 (DP2 pin 8 / DM2 pin 7): unused, left open (host pull-downs inside, CH334 p.1)
        - port 3 -> rp2040 U1 (RP2040): D+ <- DP3, D- <- DM3 ; DP3 via R5 27 Ohm; DM3 via R6 27 Ohm (27 Ohm series termination, RP2040 datasheet 1.4.2 / Table 620)
-       - port 4 (DP4 pin 4 / DM4 pin 3): unused, left open (host pull-downs inside, CH334 p.1)
-[PASS] H01  CH334P: pinout, GND pad, V5 on VBUS (4.5-5.25 V, abs max 5.5 V) with >= 1 uF, VDD33 0.1 uF + 10 uF (or >= 1 uF), no load on the internal LDO
+       - port 4 -> codec U6 (HS-100B): D+ <- DP4, D- <- DM4 ; DP4 via R110 22 Ohm; DM4 via R111 22 Ohm (22-39 Ohm in the C-Media documents)
+[PASS] H01  CH334P: pinout, GND pad, supply (V5 = VDD33 = the 3.3 V rail, or V5 on VBUS and VDD33 the internal LDO's output) and its capacitors
        source: CH334_C5373042.pdf p.4 Table 1-3 (V5: 5 V or 3.3 V input, 1 uF or more; VDD33: LDO output and 3.3 V input, 0.1 uF + 10 uF or 1 uF; GND pad), p.19 4.1 (abs max V5 5.5 V, VDD33 4.0 V), p.19 4.2 (V5 4.5-5.0-5.25 V with the internal LDO, 3.15-3.5 V without; LDO external load <= 20 mA), p.26 6.1 (bus-powered application: V5 from the upstream VBUS, C1 1 uF, C2 0.1 uF + C8 10 uF on VDD33), p.28 6.4 (embedded hub: V5 = VDD33 = on-board 3.3 V suggested)
        - U5 exposed pad ['17'] -> GND (the CH334P's only ground pin)
        - U5 (CH334P): V5(15) -> 3V3[=VDD] ; VDD33(16) -> 3V3[=VDD]
-       - V5 = VDD33 = the 3.3 V rail: LDO bypassed (3.15-3.5 V, p.19; p.28 6.4)
-       - V5 capacitance 8.4uF (['C1', 'C3', 'C5', 'C6', 'C8', 'C11', 'C15', 'C108', 'C103', 'C110', 'C112'])
-       - V5 straight from VBUS (as p.26 6.1); p.28 6.4's embedded-hub option (V5 = VDD33 = the on-board 3.3 V) would put the hub on the 3.3 V regulator instead - either is allowed
+       - V5 = VDD33 = the 3.3 V rail, the embedded-hub supply suggested on p.28 6.4: internal LDO bypassed; 3.25-3.35 V inside 3.15-3.5 V (p.19 4.2)
+       - capacitance on V5's net 8.4uF (['C1', 'C3', 'C5', 'C6', 'C8', 'C11', 'C15', 'C108', 'C103', 'C110', 'C112']); the hub's own ones measured in G01
 [PASS] H02  CH334P clock: 12 MHz crystal between XI and XO, no external load capacitors (~16 pF inside), case to GND
        source: CH334_C5373042.pdf p.1 (crystal oscillator with built-in capacitors), p.4 Table 1-3 (XI/XO: 12 MHz crystal, 24 MHz only on the CH334X), p.26 6.1 (XI and XO have ~16 pF built in: no external load capacitors), p.27 6.2 (crystal-free option only on parts ordered with it: XO open and XI to GND)
        - U5 (CH334P): XI(2) -> HUB_XI ; XO(1) -> HUB_XO
        - Y2 (12MHz) 12MHz between XI and XO
-       - no load capacitors (p.26: ~16 pF built in) -> load ~ 16 pF / 2 + 2-3 pF stray = 10-11 pF; the crystal's CL is not in the datasheet set (PARTS.txt: generic 20 pF): with typical C1 5 fF / C0 2 pF a 20 pF crystal runs ~ +50..+100 ppm fast - inside the +-500 ppm USB high-speed budget; a 10-12 pF crystal would centre it
+       - no load capacitors (p.26: ~16 pF built in) -> load ~ 16 pF / 2 + 2-3 pF stray = 10-11 pF; the crystal is sold as a 20 pF one: with a typical C1 of 5 fF and C0 of 2 pF it runs +50..+100 ppm fast, inside the +-500 ppm of USB high speed (USB 2.0 7.1.11)
 [PASS] H03  CH334P RESET#/CDP and PGANG left open (or legally driven), unused downstream ports open
        source: CH334_C5373042.pdf p.4 Table 1-3 (RESET#/CDP: internal pull-up, active low, leave fully floating when no reset is needed), p.10-11 3.2 (internal power-on reset; ~25 kOhm pull-up; Table 3-2: low = reset, driven high at power-up = CDP on and low-power sleep off, open = default), p.5 (PGANG: internal pull-up configuration input during reset, status output afterwards; pull-down only through a resistor)
        - U5 RESET#/CDP(13) open: internal power-on reset and ~25 kOhm pull-up, CDP off, low-power sleep allowed (p.4 'leave fully floating'; p.11 Table 3-2)
        - PGANG(14) open: internal pull-up (default configuration); it turns into a status output after reset (p.5)
        - port 1 unused: DP1/DM1 open (pull-downs inside, p.1)
-       - port 4 unused: DP4/DM4 open (pull-downs inside, p.1)
-[PASS] A01  CM108B supply: AVDD/DVDD on a 4.5-5.5 V rail (through ferrite beads), DVSS/AVSS on GND, decoupling
-       source: CM108B_datasheet_v1.41.pdf p.4 (DVdd = AVdd = 5 V), p.7 (29/34 AVDD 5 V, 35 DVDD 5 V, 8 DREG18 1.8 V / 9 DREG33 3.3 V (40 mA) / 37 AREG36 3.6 V regulator outputs, 14/36 DVSS, 24/33 AVSS), p.20 8.1-8.2 (supplies 4.5-5.0-5.5 V, abs max 6 V; 37.25 mA; 0-70 C); CM108B_appnotes_v1.50.pdf p.8 3.4 (1 uF on DREG18, 0.1 uF on DREG33), p.25 (AVDD36: 10 uF to AGND); demo board v1.33 sheet 4 (L2/L3 beads USB5V -> DVDD/AVDD, DVDD 4.7 uF + 0.1 uF, AVDD 0.1 uF, AVDD36 10 uF, C23/C24 10 nF DVDD -> REGV/DVDD18 'close to IC')
-       - AVDD AUD_AVDD <- VAUD via bead ['L101']: VAUD 4.75-5.25 V (USB 2.0) through the load switch, inside 4.5-5.5 V (p.20), abs max 6 V
-       - AVDD capacitors [('C117', '100nF'), ('C140', '100nF')] (demo board: 0.1 uF C7)
-       - DVDD AUD_DVDD <- VAUD via bead ['L102']: VAUD 4.75-5.25 V (USB 2.0) through the load switch, inside 4.5-5.5 V (p.20), abs max 6 V
-       - DVDD capacitors [('C115', '100nF'), ('C116', '4.7uF')] = 4.8uF (demo board: 4.7 uF + 0.1 uF)
-       - current 37.25 mA typ (p.20); ambient 0-70 C only (p.20)
-[PASS] A02  CM108B regulator/reference pins: DREG18 1 uF, DREG33 0.1 uF, AREG36 10 uF, VREF 10 uF, LOBS 10 uF, no external load
-       source: CM108B_datasheet_v1.41.pdf p.4 (DVdd = AVdd = 5 V), p.7 (29/34 AVDD 5 V, 35 DVDD 5 V, 8 DREG18 1.8 V / 9 DREG33 3.3 V (40 mA) / 37 AREG36 3.6 V regulator outputs, 14/36 DVSS, 24/33 AVSS), p.20 8.1-8.2 (supplies 4.5-5.0-5.5 V, abs max 6 V; 37.25 mA; 0-70 C); CM108B_appnotes_v1.50.pdf p.8 3.4 (1 uF on DREG18, 0.1 uF on DREG33), p.25 (AVDD36: 10 uF to AGND); demo board v1.33 sheet 4 (L2/L3 beads USB5V -> DVDD/AVDD, DVDD 4.7 uF + 0.1 uF, AVDD 0.1 uF, AVDD36 10 uF, C23/C24 10 nF DVDD -> REGV/DVDD18 'close to IC')
-       - DREG18(8) -> DREG18: [('C118', '1uF')] to GND; [('C138', '10nF')] to DVDD (demo C23/C24 'close to IC')
-       - DREG33(9) -> DREG33: [('C119', '100nF')] to GND; [('C139', '10nF')] to DVDD (demo C23/C24 'close to IC')
-       -   also feeds [('R122', '2'), ('R123', '2')] (DREG33 drives up to 40 mA, p.7)
-       - AREG36(37) -> AREG36: [('C120', '10uF')] to GND
-       - VREF(26) -> VREF: [('C121', '10uF')] to GND
-       - LOBS(31) -> LOBS: [('C122', '10uF')] to GND
-[PASS] A03  CM108B jumper pins: TEST low, MODE (headset) and ADSEL (internal ADC) low when the mic is used, <= 3.3 V
-       source: CM108B_datasheet_v1.41.pdf p.7-8 (MODE PD: L = headset = playback + recording, H = speaker = playback only; PWRSEL PU; MSEL PU; ADSEL PD: L = internal ADC; TEST PD: L = normal operation; 'H: push up to 3.3V' i.e. to REGV/DREG33; MUTER/MUTEP/VOLUP/VOLDN PU), p.15 7.2 (mode table), p.12 (headset configuration: bus powered, 100 mA)
-       - U6: PWRSEL=H (pulled up by R122), MODE=L (pulled down by R120), MSEL=H (pulled up by R123), ADSEL=L (pulled down by R121), TEST=L (tied to GND)
-       - result: headset (playback + recording), 100 mA bus-powered (p.15 table), mixer enabled, muted by default (MSEL H)
-[PASS] A04  CM108B USBDP/USBDM: one 22-39 Ohm series resistor each to a USB port, no external D+ pull-up
-       source: CM108B_datasheet_v1.41.pdf p.8 (41 USBDP, 42 USBDM), p.20 (analog pins -0.3..3.96 V); CM108B_appnotes_v1.50.pdf p.9 3.5 (R1/R2 series resistors for PHY impedance matching; no pull-up on USBDP, it is inside the PHY), p.23 5.3; demo board v1.33 sheet 4 (R4/R66 22 Ohm in USBDP/USBDM)
-       - U6 USBDP (41) -> CM_DP
-       -   R110 22 Ohm in series to U5 pin 8 (DP2): as demo board R4/R66 (22 Ohm) / app note (39 Ohm)
-       - U6 USBDM (42) -> CM_DN
-       -   R111 22 Ohm in series to U5 pin 7 (DM2): as demo board R4/R66 (22 Ohm) / app note (39 Ohm)
-       - no external pull-up: the CM108B PHY has it inside (app note p.9 3.5 and p.23 5.3)
-[PASS] A05  CM108B LOL/LOR AC-coupled into the amplifier (LOL -> INL-, LOR -> INR-); LOBS only decoupled
-       source: CM108B_datasheet_v1.41.pdf p.7 (25 VBIAS 3 V 'small driving capability', 27 MICIN 10 kOhm input, 30 LOL / 32 LOR line out, 31 LOBS 1.75 V DC), p.21 (DAC output 0.94 Vrms into 10 kOhm), p.20 (analog pins -0.3..3.96 V); CM108B_appnotes_v1.50.pdf p.23 5.4 (R + C in series in the MIC path); demo board v1.33 sheet 4 (VBIAS - R13 2k2 - C15 4.7 uF - R14 8k2 - MIC; MIC - R10 0 R - C12 1 uF - MICIN; C16 100 pF on MIC; LOL/LOR via C9/C8 100 uF)
-       - LOL -> C123 1uF (series) -> U7 INL- (pin 1)
-       - LOR -> C126 1uF (series) -> U7 INR- (pin 4)
-       - LOBS only decoupled to GND ([('C122', '10uF')]): normal, not cap-less, output mode
-[WARN] A06  CM108B microphone: MICIN AC-coupled from the mic contact, VBIAS through resistors, bias current
-       source: CM108B_datasheet_v1.41.pdf p.7 (25 VBIAS 3 V 'small driving capability', 27 MICIN 10 kOhm input, 30 LOL / 32 LOR line out, 31 LOBS 1.75 V DC), p.21 (DAC output 0.94 Vrms into 10 kOhm), p.20 (analog pins -0.3..3.96 V); CM108B_appnotes_v1.50.pdf p.23 5.4 (R + C in series in the MIC path); demo board v1.33 sheet 4 (VBIAS - R13 2k2 - C15 4.7 uF - R14 8k2 - MIC; MIC - R10 0 R - C12 1 uF - MICIN; C16 100 pF on MIC; LOL/LOR via C9/C8 100 uF)
-       - MICIN <- C129 1uF <- R116 1k <- mic node MIC (jack [('J3', 'S')]): high-pass with the 10 kOhm input (p.7) 14.5 Hz
-       - VBIAS (3 V) -> ['R114', 'R115'] -> mic node: 3.4k from VBIAS to the mic node / GND; filter [('C127', '4.7uF')]
-       - mic contact shorted to GND (a 3-pole plug bridges ring 2 and sleeve): VBIAS sources 0.88 mA (demo board 2k2 + 8k2: 0.29 mA)
-       - VBIAS has only 'a small driving capability' (p.7) and no current rating: this bias network draws 3.1x the demo board's current, continuously whenever plain headphones are plugged in. Phone (CTIA) headsets do want ~2.2 kOhm; verify VBIAS (3 V level, recording noise) on the bench with both plug types
-[PASS] A11  TPA6132A2: pinout, PGND / pad / SGND grounding, SGND = jack ground, VDD 2.3-5.5 V with >= 2.2 uF
-       source: TPA6132A2_C69901.pdf p.3 (RTE pinout and pin functions: 1 INL-, 2 INL+, 3 INR+, 4 INR-, 5 OUTR, 6 G0, 7 G1, 8 HPVSS, 9 CPN, 10 PGND, 11 CPP, 12 HPVDD, 13 EN, 14 VDD, 15 SGND, 16 OUTL; thermal pad to ground or floating), p.18 10.1 (pad: same ground as PGND or floating, never VDD), p.18 10.3 (SGND must go to the headphone ground pin, within +-0.3 V), p.4 (VDD 2.3-5.5 V, abs max 6 V)
-       - U7 (TPA6132A2): PGND(10) GND | SGND(15) GND | VDD(14) AUD_5V[=VAUD] | pad {'17': 'GND'}
-       - SGND on the same net as the jack ground contact (J3); route it to the jack pin (p.18 10.3)
-       - VDD on VAUD (max 5.5 V): inside 2.3-5.5 V, abs max 6 V (p.4)
-       - VDD capacitors [('C113', '10uF'), ('C114', '100nF'), ('C133', '2.2uF')] = 12.3uF
-       - ['C113', 'C133'] >= 2.2 uF: keep it within 5 mm of pin 14 (layout, p.17)
-[PASS] A12  TPA6132A2 charge pump: 1 uF CPP-CPN, HPVSS cap >= flying cap, HPVDD only to a 2.2 uF cap (never VDD)
-       source: TPA6132A2_C69901.pdf p.3 (HPVSS: 1 uF to GND; 1 uF between CPP and CPN; HPVDD: 2.2 uF, do not connect to VDD), p.4 (HPVDD abs max 1.9 V, never an external supply), p.15 8.2.1.2.2 (HPVSS cap >= flying cap, 1-2.2 uF typical, >= 0.47 uF), p.17 9 / 9.1 (2.2 uF X5R at VDD within 5 mm; HPVDD only to a 2.2 uF capacitor; boxed warning: HPVDD to VDD can damage the device)
-       - U7: CPP(11) AMP_CPP, CPN(9) AMP_CPN, flying [('C136', '1uF')]
-       - HPVSS(8) AMP_VSS: [('C135', '1uF')]
+       - port 2 unused: DP2/DM2 open (pull-downs inside, p.1)
+[PASS] A01  HS-100B supply: AVDD/DVDD on a 4.5-5.5 V rail (through ferrite beads), DVSS/AVSS on GND, decoupling
+       source: HS-100B_C371351.pdf p.6-7 4.3 (12/36 DVSS, 25/33 AVSS, 29/34 AVDD 5 V, 35 DVDD 5 V; 7 DREG18 1.8 V, 8 DREG33 3.3 V up to 40 mA, 39 AREG36 3.6 V regulator outputs; 27 VREF 'connecting to external decoupling capacitor'; 31 LOBS 1.75 V), p.15 7.1-7.2 (supplies 4.5-5.0-5.5 V, abs max 6 V; 37.25 mA, 1.58 mA in suspend; -15 to 70 C); CM108B application notes v1.50 p.8 3.4 (1 uF on DREG18, 0.1 uF on DREG33), p.25 (10 uF on the 3.6 V output) and demo board v1.33 sheet 4 (beads to DVDD / AVDD, 4.7 uF + 0.1 uF; VREF and LOBS 10 uF); HS100B evaluation board (4.7 uF + 0.1 uF on each supply, VREF 4.7 uF)
+       - AVDD AUD_AVDD <- VAUD via bead L101: 4.75-5.25 V (USB 2.0) through the load switch, inside 4.5-5.5 V, abs max 6 V (p.15)
+       - AVDD capacitors [('C117', '100nF'), ('C142', '4.7uF'), ('C140', '100nF')] = 4.9uF (4.7 uF + 0.1 uF per supply in the reference designs)
+       - DVDD AUD_DVDD <- VAUD via bead L102: 4.75-5.25 V (USB 2.0) through the load switch, inside 4.5-5.5 V, abs max 6 V (p.15)
+       - DVDD capacitors [('C115', '100nF'), ('C116', '4.7uF')] = 4.8uF (4.7 uF + 0.1 uF per supply in the reference designs)
+       - current 37.25 mA typ, 1.58 mA in USB suspend; ambient -15 to 70 C (p.15)
+[PASS] A02  HS-100B regulator/reference pins: DREG18 1 uF, DREG33 0.1 uF, AREG36 10 uF, VREF 10 uF, LOBS 10 uF, no external load
+       source: HS-100B_C371351.pdf p.6-7 4.3 (12/36 DVSS, 25/33 AVSS, 29/34 AVDD 5 V, 35 DVDD 5 V; 7 DREG18 1.8 V, 8 DREG33 3.3 V up to 40 mA, 39 AREG36 3.6 V regulator outputs; 27 VREF 'connecting to external decoupling capacitor'; 31 LOBS 1.75 V), p.15 7.1-7.2 (supplies 4.5-5.0-5.5 V, abs max 6 V; 37.25 mA, 1.58 mA in suspend; -15 to 70 C); CM108B application notes v1.50 p.8 3.4 (1 uF on DREG18, 0.1 uF on DREG33), p.25 (10 uF on the 3.6 V output) and demo board v1.33 sheet 4 (beads to DVDD / AVDD, 4.7 uF + 0.1 uF; VREF and LOBS 10 uF); HS100B evaluation board (4.7 uF + 0.1 uF on each supply, VREF 4.7 uF)
+       - DREG18(7) -> DREG18: [('C118', '1uF')] to GND (1.8 V core regulator)
+       - DREG33(8) -> DREG33: [('C119', '100nF')] to GND (3.3 V regulator)
+       - AREG36(39) -> AREG36: [('C120', '10uF')] to GND (3.6 V analog regulator)
+       - VREF(27) -> VREF: [('C121', '10uF')] to GND (band gap, 1.75 V: 'external decoupling capacitor' (p.6))
+       - LOBS(31) -> LOBS: [('C122', '10uF')] to GND (line-out bias, 1.75 V)
+[PASS] A03  HS-100B configuration pins: TEST low, MODE low (headset: playback + recording), PWRSEL and MSEL tied, <= 3.3 V
+       source: HS-100B_C371351.pdf p.6-7 (MODE, PWRSEL, MSEL: 'DI, ST', no internal pull; 'H: Pull Up to 3.3V; L: Pull Down to Ground'; TEST: internal pull-down, 'Pull Low for Normal Operation'), p.13 6.2 (mode table: MODE low = playback + recording, with PWRSEL high bus-powered at 100 mA)
+       - U6: MODE=L (tied to GND), PWRSEL=H (tied to DREG33), MSEL=H (tied to DREG33), TEST=L (tied to GND)
+       - result: headset (playback + recording), 100 mA bus-powered (p.13 6.2), mixer present, muted by default
+[PASS] A04  HS-100B USBDP/USBDM: one 22-39 Ohm series resistor each to a USB port, no external D+ pull-up
+       source: HS-100B_C371351.pdf p.7 (43 USBDP, 44 USBDM), p.15 (analog pins -0.3..3.96 V); 22 Ohm in both lines on the CM108B demo board v1.33 (R4/R66) and on the HS100B evaluation board (R4/R5); CM108B application notes v1.50 p.9 3.5 (series resistors for PHY impedance matching; no external pull-up on D+)
+       - U6 USBDP (43) -> CM_DP
+       -   R110 22 Ohm in series to U5 pin 4 (DP4)
+       - U6 USBDM (44) -> CM_DN
+       -   R111 22 Ohm in series to U5 pin 3 (DM4)
+[PASS] A05  HS-100B LOL/LOR AC-coupled into the amplifier (LOL -> INL-, LOR -> INR-); LOBS only decoupled
+       source: HS-100B_C371351.pdf p.6 (26 VBIAS 3 V, 28 MICIN 10 kOhm, 30 LOL / 32 LOR line out, 31 LOBS 1.75 V), p.15 (analog pins -0.3..3.96 V), p.16 7.3 (DAC 0.995 Vrms into 10 kOhm, THD+N -72 dB, SNR 93 dB; ADC THD+N -84 dB, SNR 90 dB, response from 100 Hz); HS100B evaluation board (VBIAS - 2.2k - 4.7 uF - 1.2k - microphone); Android wired headset specification (microphone bias 1.8-2.9 V through 2.2 kOhm)
+       - LOL -> C123 1uF (series) -> U7 INL-
+       - LOR -> C126 1uF (series) -> U7 INR-
+       - LOBS only decoupled ([('C122', '10uF')])
+       - level: 0.995 Vrms into 10 kOhm (p.16); the PAM8908 at 0 dB passes it on: up to 31 mW into 32 Ohm
+[PASS] A06  HS-100B microphone: MICIN AC-coupled from the mic contact, VBIAS through resistors, bias current
+       source: HS-100B_C371351.pdf p.6 (26 VBIAS 3 V, 28 MICIN 10 kOhm, 30 LOL / 32 LOR line out, 31 LOBS 1.75 V), p.15 (analog pins -0.3..3.96 V), p.16 7.3 (DAC 0.995 Vrms into 10 kOhm, THD+N -72 dB, SNR 93 dB; ADC THD+N -84 dB, SNR 90 dB, response from 100 Hz); HS100B evaluation board (VBIAS - 2.2k - 4.7 uF - 1.2k - microphone); Android wired headset specification (microphone bias 1.8-2.9 V through 2.2 kOhm)
+       - MICIN <- C129 100nF C0G + C141 100nF C0G <- R116 1k <- mic node MIC (jack [('J3', 'S')]): high-pass with the 10 kOhm input (p.6) at 72 Hz
+       - VBIAS (3 V, p.6) -> ['R114', 'R115'] = 3.4k -> mic node, filtered by [('C127', '10uF')] (the HS100B evaluation board: 2.2k + 1.2k with 4.7 uF)
+       - an electret at 0.3 mA sees 2.0 V; with a 3-pole plug, which joins ring 2 and sleeve, VBIAS sources 0.88 mA
+       - the bias filter (1.2k, 10uF) works above 13 Hz
+[PASS] A07  capacitors of the microphone path and of the codec's references: no piezoelectric (X5R / X7R) ceramic, the tantalums the right way round and far below their rating
+       source: TI Precision Hub, 'Stress-induced outbursts: microphonics in ceramic capacitors', parts 1 and 2 (a tap on the board becomes a voltage across an X7R capacitor; tantalum recommended instead, C0G beside it), Murata FAQ on the piezoelectric effect of barium titanate, the X5R / X7R dielectric. C7171 (tantalum, A case, 10 uF 16 V): the bar marks the positive end = pad 1; HS-100B_C371351.pdf p.6 (VREF and LOBS 1.75 V, VBIAS 3 V)
+       - C122 10uF 16V tantalum: + on LOBS (1.75 V), - on GND
+       - C128 100pF: C0G, not piezoelectric
+       - C127 10uF 16V tantalum: + on MICB (3.00 V), - on GND
+       - C129 100nF C0G: C0G, not piezoelectric
+       - C141 100nF C0G: C0G, not piezoelectric
+       - C121 10uF 16V tantalum: + on VREF (1.75 V), - on GND
+[PASS] A11  PAM8908: pinout, PGND / pad / SGND grounding, SGND = jack ground, PVDD 2.5-5.5 V with >= 2.2 uF
+       source: PAM8908_C33233.pdf p.1-2 (U-QFN3030-16: 1 INL-, 2 INL+, 3 INR+, 4 INR-, 5 OUTR, 6 G0, 7 G1, 8 HPVSS, 9 CAP-, 10 PGND, 11 CAP+, 12 HPVDD, 13 EN, 14 PVDD, 15 SGND, 16 OUTL), p.3 (PVDD 2.5-5.5 V, abs max 6 V), p.8 (2.2 uF within 5 mm of PVDD), p.9 (pad to PGND's ground or floating, never a supply; SGND to the headphone ground pin)
+       - U7 (PAM8908): PGND(10) GND | SGND(15) GND | PVDD(14) AMP_5V | pad {'17': 'GND'}
+       - SGND on the same net as the jack's ground contact (p.9)
+       - PVDD on VAUD through bead L105 (max 5.5 V): inside 2.5-5.5 V, abs max 6 V (p.3)
+       - PVDD capacitors [('C133', '2.2uF')]: 2.2 uF within 5 mm of the pin asked (p.8), distance measured in G01
+[PASS] A12  PAM8908 charge pump: about 1 uF between CAP+ and CAP-, HPVDD and HPVSS each to at least as much, nothing else on them
+       source: PAM8908_C33233.pdf p.2 (HPVDD and HPVSS are made inside), p.3 and p.8 (flying capacitor, HPVDD and HPVSS capacitors typically 1 uF, the last two at least equal to the first), p.2 application circuit (2.2 uF)
+       - U7: CAP+(11) AMP_CPP, CAP-(9) AMP_CPN, flying [('C136', '1uF')]
        - HPVDD(12) AMP_VDDH: [('C134', '2.2uF')]
-       - HPVDD only to 2.2uF (2.2 uF asked, p.17), HPVSS 1uF >= flying 1uF (p.15)
-[PASS] A13  TPA6132A2 single-ended inputs: INL+/INR+ grounded, INL-/INR- through series capacitors, low-frequency corner
-       source: TPA6132A2_C69901.pdf p.1 + p.3 (single-ended inputs: INL+ and INR+ to ground, signal into INL-/INR-), p.16 Fig.27 (1 uF in series with each single-ended input), p.15 8.2.1.2.1 (input capacitors block the DC of the source; fc = 1 / (2 pi RIN CIN)), p.5 (RIN 26.4 / 19.8 / 16.5 / 13.2 kOhm at -6 / 0 / 3 / 6 dB), p.4 (input voltage 0..HPVDD+0.3 V), p.12 7.3.2
-       - INL+ on GND: single-ended input (p.1, p.3)
-       - INL- <- C123 1uF <- LOL ; corner 1/(2 pi RIN C): ['-6 dB: RIN 26.4k -> 6.0 Hz', '0 dB: RIN 19.8k -> 8.0 Hz']
-       - INR+ on GND: single-ended input (p.1, p.3)
-       - INR- <- C126 1uF <- LOR ; corner 1/(2 pi RIN C): ['-6 dB: RIN 26.4k -> 6.0 Hz', '0 dB: RIN 19.8k -> 8.0 Hz']
-       - input capacitors also keep the turn-on pop inaudible (p.12 7.3.2)
-[PASS] A14  TPA6132A2 EN/G0/G1: defined levels (VIH >= 1.3 V, VIL <= 0.6 V, <= VDD + 0.3 V), gain per jumper state, EN delayed after the audio supply and dropped before it
-       source: TPA6132A2_C69901.pdf p.4 (EN/G0/G1: VIH >= 1.3 V, VIL <= 0.6 V, abs max -0.3..VDD+0.3 V), p.5 (EN/G0/G1 input current <= 1 uA; gain -0.5/-1.0/-1.41/-2.0 V/V), p.13 7.4.1 (G0/G1 <= 0.5 V or >= 1.3 V: -6 / 0 / 3 / 6 dB), p.12 7.3.2 (activate after the audio sources have settled, deactivate before the sources; tON 5 ms); C8598.pdf (B5819W) p.1; nrf52840_ps_a.pdf p.156 (IOL >= 1 mA standard / >= 6 mA high drive at 0.4 V); CM108B_datasheet_v1.41.pdf p.20 (37.25 mA); TPS22919_C2149796.pdf p.5 (tON, tOFF, RPD,QOD), p.13 8.3.3
-       - default (jumpers open): G0=1 G1=0 -> gain 0 dB (p.13 7.4.1) [G0 pulled up to VAUD by R112 100k: >= 4.90 V with the 1 uA input current (VIH 1.3 V); G1 on GND]
-       - JP3 closed: G0=0 G1=0 -> gain -6 dB (p.13 7.4.1) [JP3 closed: G0 shorted to GND; G1 on GND]
-       - EN <- R124 100k <- AMP_ON (RP2040 pin ['16']); [] to GND = 0pF
-       - steady EN level >= 3.20 V with the 1 uA input current: above VIH 1.3 V (p.4)
+       - HPVSS(8) AMP_VSS: [('C135', '1uF')]
+[PASS] A13  PAM8908 single-ended inputs: INL+/INR+ grounded, INL-/INR- through series capacitors, low-frequency corner
+       source: PAM8908_C33233.pdf p.2 (single-ended: signal into INL- / INR-), p.8 (input capacitors block the source's DC; fc = 1 / (2 pi RIN CIN); RIN 26.4 / 19.8 / 16.5 / 13.2 kOhm at -6 / 0 / 3 / 6 dB)
+       - INL- <- C123 1uF <- LOL ; corner 1/(2 pi RIN C): 6.0 Hz at -6 dB (RIN 26.4k), 8.0 Hz at 0 dB (RIN 19.8k)
+       - INR- <- C126 1uF <- LOR ; corner 1/(2 pi RIN C): 6.0 Hz at -6 dB (RIN 26.4k), 8.0 Hz at 0 dB (RIN 19.8k)
+[PASS] A14  PAM8908 EN/G0/G1: defined levels (>= 1.4 V or <= 0.6 V), gain per jumper state, off until the firmware runs, its own GPIO (on after the codec, off before it)
+       source: PAM8908_C33233.pdf p.3 (EN, G0, G1 -0.3..PVDD+0.3 V), p.4 (VIH 1.4 V, VIL 0.6 V; start-up 0.4 ms), p.8 (G0/G1 -> -6 / 0 / 3 / 6 dB), p.9 ('Activate the PAM8908 after all audio sources have been activated and their output voltages have settled. On power-down, deactivate the PAM8908 before deactivating the audio input source'); rp2040-datasheet.pdf Table 625 p.616 (VOH >= 2.62 V, VOL <= 0.5 V), Table 614 p.612 (GPIO pulled down at reset)
+       - EN <- R124 22k <- AMP_ON (RP2040 GPIO1 (3))
+       - jumpers open, GPIO high (2.62 V min): EN 2.56 V, G0 2.56 V, G1 0.00 V -> on, gain 0 dB (p.8)
+       - JP3 closed, GPIO high (2.62 V min): EN 2.11 V, G0 0.00 V, G1 0.00 V -> on, gain -6 dB (p.8)
+       - GPIO low (0.50 V max): EN 0.49 V <= VIL 0.6 V: off
+       - GPIO not driven (reset, boot ROM): EN held low by 1M, and by the RP2040's own pull-down (Table 614)
+       - its own GPIO, apart from the sound card's switch: the firmware turns the amplifier on after the codec has settled and off before it (p.9); it sees the cable go on the VBUS divider (V02)
+       - EN may not exceed PVDD + 0.3 V (p.3): should the sound card be off with the GPIO high, R124 limits the current into EN's clamp to 150 uA
 [PASS] S01  TPS22919: pinout, IN on VBUS (1.6-5.5 V), GND, NC open, 1 uF input capacitor, load and inrush
        source: TPS22919_C2149796.pdf p.3 (DCK SC-70-6: 1 IN, 2 GND, 3 ON 'do not leave floating', 4 NC 'leave floating', 5 QOD, 6 VOUT), p.4 (abs max VIN/VOUT/VON/VQOD 6 V; VIN 1.6-5.5 V; IMAX 1.5 A), p.5 (RON 89 mOhm at 5 V; tON 1.95 ms and 3.2 mV/us at 5 V), p.17 10 (CIN 1 uF usually sufficient)
        - U8 (TPS22919): IN(1) VBUS | GND(2) GND | ON(3) AUD_EN | NC(4) <unconnected> | QOD(5) AUD_QOD | VOUT(6) AUD_5V[=VAUD]
        - IN on VBUS (<= 5.5 V): inside 1.6-5.5 V, abs max 6 V (p.4)
        - input capacitance 2uF >= 1 uF (p.17 10)
-       - load capacitance 17.3uF (incl. behind beads); turn-on slew 3.2 mV/us at 5 V (p.5) -> inrush ~55 mA; loads ['U6', 'U7'] (CM108B 37 mA typ, TPA6132A2 2.2 mA + headphone current) << 1.5 A (p.4)
-[PASS] S02  TPS22919 ON (sound-card enable): module GPIO with a pull-down to GND, never floating
-       source: TPS22919_C2149796.pdf p.3 (ON: active high, do not leave floating), p.4 (ON VIH >= 1 V, VIL <= 0.35 V, abs max 6 V), p.5 (ON leakage <= 100 nA; smart pull-down 530 kOhm while ON <= VIL), p.13 8.3.1 (the smart pull-down exists only once VIN is applied); nrf52840_ps_a.pdf 6.9.3.1 p.156 (GPIO drive) and 9 p.612 (VI/O max VDD + 0.3 V); reference/bluemicro_nrf52840_board.h (pins the bootloader drives)
+       - load capacitance 22uF (incl. behind beads); turn-on slew 3.2 mV/us at 5 V (p.5) -> inrush ~70 mA; loads ['U6', 'U7'] (HS-100B 37 mA typ, PAM8908 4 mA + headphone current) << 1.5 A (p.4)
+[PASS] S02  TPS22919 ON (sound-card enable): an RP2040 GPIO with a pull-down to GND, never floating
+       source: TPS22919_C2149796.pdf p.3 (ON: active high, do not leave floating), p.4 (ON VIH >= 1 V, VIL <= 0.35 V, abs max 6 V), p.5 (ON leakage <= 100 nA; smart pull-down 530 kOhm while ON <= VIL), p.13 8.3.1 (the smart pull-down exists only once VIN is applied); rp2040-datasheet.pdf Table 625 p.616 (VOH >= 2.62 V)
        - U8 ON(3) -> AUD_EN
-       - driven by RP2040 pin 15 GPIO12: 3.3 V high >= VIH 1 V, abs max 6 V (p.4)
+       - driven by the RP2040's GPIO0 (2): high >= 2.62 V > VIH 1 V, abs max 6 V (p.4)
        - pull-down R119 100k: ON = 10 mV with 100 nA leakage (VIL 0.35 V, p.4); 33 uA from the GPIO when high
 [PASS] S03  TPS22919 QOD: tied to VOUT (24 Ohm discharge), through a resistor to VOUT, or open
        source: TPS22919_C2149796.pdf p.3 (QOD: resistor to VOUT, tied to VOUT, or floating = no discharge), p.13-14 8.3.3 + Table 2 (ON low: VOUT to GND through RPD,QOD (24 Ohm) + RQOD; tFALL = 2.2 * (RDIS || RL) * CL), p.5 (RPD,QOD 24 Ohm), p.6 (tFALL 0.4 ms with 10 uF)
        - U8 QOD through R118 1k to VOUT: RDIS = 1.024k (p.13 eq.1)
-       - tFALL ~ 2.2 x 1.024k x 17.3uF = 38.97 ms without load (p.13 eq.2); peak discharge current 5 mA
-[PASS] J01  PJ-320D-4A contacts (from the drawing) wired as a CTIA headset jack: tip = left, ring 1 = right, ring 2 = ground, sleeve = microphone
-       source: PJ-320D-4A_C95562.pdf p.1 / PJ-320D-4A_C95562-p1.png (PJ-320D-A schematic: pin 1 = the long contact reaching the jack opening = sleeve; pins 4 / 3 / 2 = contacts at 3.20 / 6.20 / 10.20 mm from the front face = ring 2 / ring 1 / tip; pad 1 at 11.30 mm on the other side; 0.5 A 30 V); KiCad footprint Jack_3.5mm_KoreanHropartsElec_PJ-320D-4A_Horizontal: pads R2 / R1 / T / S sit on the drawing's pads 4 / 3 / 2 / 1; CTIA headset plug (tip L, ring 1 R, ring 2 GND, sleeve MIC) - convention, not in the datasheet set; TPA6132A2_C69901.pdf p.3 / p.18 10.3
+       - tFALL ~ 2.2 x 1.024k x 22uF = 49.56 ms without load (p.13 eq.2); peak discharge current 5 mA
+[PASS] J01  PJ-320D-4A contacts (from the drawing) wired as a CTIA headset jack: tip = left, ring 1 = right, ring 2 = ground, sleeve = microphone; an ESD clamp on each
+       source: PJ-320D-4A_C95562.pdf p.1 / PJ-320D-4A_C95562-p1.png (PJ-320D-A schematic: pin 1 = the long contact reaching the jack opening = sleeve; pins 4 / 3 / 2 = contacts at 3.20 / 6.20 / 10.20 mm from the front face = ring 2 / ring 1 / tip; pad 1 at 11.30 mm on the other side; 0.5 A 30 V); KiCad footprint Jack_3.5mm_KoreanHropartsElec_PJ-320D-4A_Horizontal: pads R2 / R1 / T / S sit on the drawing's pads 4 / 3 / 2 / 1; CTIA headset plug (tip L, ring 1 R, ring 2 GND, sleeve MIC) - convention, not in the datasheet; PAM8908_C33233.pdf p.2, p.9 (outputs, SGND)
        - J3 (PJ-320D-4A): ring1(right) -> HP_R, ring2(ground) -> GND, sleeve(mic) -> MIC, tip(left) -> HP_L
        - tip <- U7 OUTL via ['L103']
        - ring1 <- U7 OUTR via ['L104']
-       - ring 2 on GND (= TPA6132A2 SGND net, checked in A11)
-       - sleeve -> ['R116', 'C129'] -> CM108B MICIN (bias and coupling checked in A06)
+       - ring 2 on GND (= the amplifier's SGND net, checked in A11)
+       - sleeve -> ['R116', 'C129'] -> MICIN (bias and coupling checked in A06)
+       - tip: ESD clamp ['D105'] to GND, bidirectional (the amplifier's outputs swing below GND)
+       - ring1: ESD clamp ['D106'] to GND, bidirectional (the amplifier's outputs swing below GND)
+       - sleeve: ESD clamp ['D107'] to GND, bidirectional (the amplifier's outputs swing below GND)
        - rating 0.5 A / 30 V DC (drawing): far above headphone currents
-[PASS] V01  VBUS at the receptacle: TVS surge clamp, damped bulk capacitor (hot-plug ringing), total capacitance within USB's 10 uF; the 6 V parts on VBUS
+[PASS] V01  VBUS at the receptacle: TVS surge clamp, damped bulk capacitor (hot-plug ringing), total capacitance within USB's 10 uF; the parts on VBUS with the lowest rating
        source: SMF5.0A_C2857263.pdf (unidirectional TVS, SOD-123FL: VRWM 5.0 V, VBR 6.4-7.0 V at 10 mA, IR <= 200 uA at VRWM, VC 9.2 V at IPP 21.7 A 10/1000 us, 200 W); USB 2.0 7.2.4.1 (at most 10 uF on VBUS at attach); USB Type-C 2.0 4.4 / Table 4-2 (vSafe5V 4.75-5.5 V); TPS22919_C2149796.pdf p.4 (VIN abs max 6 V); AP2112.pdf p.3 (VIN abs max 6.5 V); RC snubber damping of an LC input (R. D. Middlebrook, 'Design techniques for preventing input-filter oscillations', 1978: damping capacitor several times the one damped, resistor near the characteristic impedance)
        - D108 SMF5.0A: cathode on VBUS, anode on GND; VBR >= 6.4 V above USB-C's 5.5 V (off in use, leakage <= 200 uA at 5 V), clamps <= 9.2 V at its rated surge
        - ceramic directly on VBUS: ['C102', 'C130'] = 2uF (about 1.2uF at 5 V)
-       - damping: R7 1 in series with 4.7uF on VBUS_DAMP; Z0 of 1 uH into 1.2uF = 0.91 Ohm, Cd / C = 2.4 (>= 2 needed, R near Z0)
-       - total capacitance on VBUS at attach: 6.7uF (USB 2.0 7.2.4.1: <= 10 uF; capacitance behind the 3.3 V regulator and the soft-started load switch not counted)
-       - U8 (loadsw) on VBUS: abs max 6 V (TPS22919) / 5.5 V (CH334 V5): the TVS and the damping keep hot-plug peaks near 5.5-6 V
+       - damping: R7 1 in series with 6.9uF on VBUS_DAMP; Z0 of 1 uH into 1.2uF = 0.91 Ohm, Cd / C = 3.5 (>= 2 needed, R near Z0)
+       - total capacitance on VBUS at attach: 8.9uF (USB 2.0 7.2.4.1: <= 10 uF; capacitance behind the 3.3 V regulator and the soft-started load switch not counted)
+       - U8 (TPS22919) on VBUS: abs max 6 V: the TVS and the damping are there for the peak of a hot plug, which lasts microseconds
 [PASS] V02  VBUS sense for the firmware: a divider into an ADC GPIO, inside the ADC range up to USB-C's 5.5 V
        source: rp2040-datasheet.pdf 4.9 p.557-560 (ADC: GPIO26-29 = ADC0-3, input range 0-ADC_AVDD, 12 bit), Table 625 p.616 (pad voltage <= IOVDD + 0.5 V abs max); USB Type-C 2.0 Table 4-2 (vSafe5V max 5.5 V)
        - R8 22k from VBUS to VBUS_SENSE, RP2040 pin(s) ['41 GPIO29/ADC3']
        - ratio 0.551: 5.0 V -> 2.76 V, 5.5 V -> 3.03 V (ADC range 0-3.3 V), 4.4 V -> 2.42 V
        - source 12.1224k, 1nF at the pin: tau 12 us; divider current 102 uA at 5 V
-[PASS] G01  layout, measured on the routed PCB: supply pins to their capacitors, crystal, USB termination, codec AVDD, jack and VBUS clamps (copper path length and vias)
-       source: Hardware design with RP2040 2.1.2 p.7 (decoupling close to the power pins), 2.1.3 p.8 (1 uF close to VREG_IN and VREG_OUT), 2.3 p.9-10 (crystal: keep the tracks short), 2.4.1 p.11 (27 Ohm close to the RP2040); rp2040-datasheet.pdf 2.10.1 p.156 (the regulator's 1 uF close to its pins); CM108B_CM119B_DemoBoard_v133.pdf sheet 4 (0.1 uF at AVDD); ESD clamps between the connector and the circuit they protect (usblc6.pdf p.5-6)
-       - decoupling      3V3       U1.1 -> C1.1:  1.44 mm, 0 via(s)
-       - decoupling      3V3       U1.22 -> C3.1:  4.73 mm, 0 via(s)
-       - decoupling      3V3       U1.42 -> C5.1:  2.63 mm, 0 via(s)
-       - decoupling      3V3       U1.48 -> C6.1:  1.63 mm, 0 via(s)
-       - decoupling      3V3       U1.49 -> C6.1:  1.23 mm, 0 via(s)
-       - decoupling      3V3       U1.43 -> C8.1:  3.63 mm, 0 via(s)
-       - decoupling      1V1       U1.23 -> C9.1:  3.58 mm, 0 via(s)
-       - decoupling_shared 3V3       U1.10 -> C1.1:  6.51 mm, 0 via(s)
-       - decoupling_shared 3V3       U1.33 -> C5.1:  7.71 mm, 0 via(s)
-       - decoupling_shared 1V1       U1.50 -> C12.1:  5.59 mm, 0 via(s)
-       - regulator       3V3       U1.44 -> C11.1:  2.03 mm, 0 via(s)
-       - regulator       1V1       U1.45 -> C12.1:  1.32 mm, 0 via(s)
-       - crystal         XIN       U1.20 -> Y1.1:  7.41 mm, 0 via(s)
-       - crystal         XOUT      U1.21 -> R1.1:  4.65 mm, 0 via(s)
-       - crystal         XOUT_X    R1.2 -> Y1.3:  2.46 mm, 0 via(s)
-       - crystal_load    XIN       Y1.1 -> C13.1:  2.93 mm, 0 via(s)
-       - crystal_load    XOUT_X    Y1.3 -> C14.1:  1.45 mm, 0 via(s)
-       - usb_termination RP_DP     U1.47 -> R5.1:  3.35 mm, 0 via(s)
-       - usb_termination RP_DN     U1.46 -> R6.1:  4.15 mm, 0 via(s)
-       - usb_fs          MCU_DP    R5.2 -> U5.6: 38.11 mm, 2 via(s)
-       - usb_fs          MCU_DN    R6.2 -> U5.5: 35.78 mm, 2 via(s)
-       - codec_avdd      AUD_AVDD  U6.29 -> C140.1:  1.84 mm, 0 via(s)
-       - codec_avdd      AUD_AVDD  U6.34 -> C117.1:  4.42 mm, 0 via(s)
-       - jack_esd        HP_L      J3.T -> D105.1:  3.80 mm, 0 via(s)
-       - jack_esd        HP_R      J3.R1 -> D106.1:  3.80 mm, 0 via(s)
-       - jack_esd        MIC       J3.S -> D107.1:  4.10 mm, 0 via(s)
-       - vbus_clamp      VBUS      J1.A4 -> D108.1:  7.46 mm, 2 via(s)
-       - limits: decoupling <= 5 mm / 0 vias, decoupling_shared <= 8 mm / 0 vias, regulator <= 2.5 mm / 0 vias, crystal <= 8 mm / 0 vias, crystal_load <= 3 mm / 0 vias, usb_termination <= 5 mm / 0 vias, codec_avdd <= 5 mm / 0 vias, jack_esd <= 6 mm / 0 vias, usb_fs <= 60 mm / 2 vias, vbus_clamp <= 15 mm / 2 vias
+[PASS] G01  layout, measured on the routed PCB: supply pins to their capacitors, crystal, USB pairs and termination, codec and amplifier supplies, jack and VBUS clamps (copper path length, vias, skew)
+       source: Hardware design with RP2040 2.1.2 p.7 (decoupling close to the power pins), 2.1.3 p.8 (1 uF close to VREG_IN and VREG_OUT), 2.3 p.9-10 (crystal: keep the tracks short), 2.4.1 p.11 (27 Ohm close to the RP2040); rp2040-datasheet.pdf 2.10.1 p.156 (the regulator's 1 uF close to its pins); PAM8908_C33233.pdf p.8-9 (2.2 uF within 5 mm of PVDD); USB 2.0 Table 7-9 (full-speed edges of 4-20 ns: 150 mm of track, 1.7 ns there and back, are electrically short), 7.1.3 (cable skew <= 100 ps: 3.8 mm of track are 22 ps); ESD clamps between the connector and the circuit they protect (usblc6.pdf p.5-6)
+       - decoupling        3V3       U1.1 -> C1.1:   1.73 mm, 0 via(s)
+       - decoupling        3V3       U1.22 -> C3.1:   4.38 mm, 0 via(s)
+       - decoupling        3V3       U1.42 -> C5.1:   2.19 mm, 0 via(s)
+       - decoupling        3V3       U1.48 -> C6.1:   1.43 mm, 0 via(s)
+       - decoupling        3V3       U1.49 -> C6.1:   1.03 mm, 0 via(s)
+       - decoupling        3V3       U1.43 -> C8.1:   3.63 mm, 0 via(s)
+       - decoupling        1V1       U1.23 -> C9.1:   3.39 mm, 0 via(s)
+       - decoupling_shared 3V3       U1.10 -> C1.1:   6.57 mm, 0 via(s)
+       - decoupling_shared 3V3       U1.33 -> C5.1:   7.03 mm, 0 via(s)
+       - decoupling_shared 1V1       U1.50 -> C12.1:   5.07 mm, 0 via(s)
+       - regulator         3V3       U1.44 -> C11.1:   2.03 mm, 0 via(s)
+       - regulator         1V1       U1.45 -> C12.1:   1.03 mm, 0 via(s)
+       - decoupling        3V3       U2.8 -> C15.1:   1.53 mm, 0 via(s)
+       - supply            VBUS      U3.1 -> C102.1:   2.96 mm, 0 via(s)
+       - supply            3V3       U3.5 -> C108.1:   1.71 mm, 0 via(s)
+       - supply            3V3       U5.15 -> C110.1:   1.36 mm, 0 via(s)
+       - decoupling        3V3       U5.16 -> C112.1:   2.29 mm, 0 via(s)
+       - supply            VBUS      U8.1 -> C130.1:   2.69 mm, 0 via(s)
+       - decoupling        AUD_5V    U8.6 -> C114.1:   2.08 mm, 0 via(s)
+       - decoupling        AUD_DVDD  U6.35 -> C115.1:   4.54 mm, 0 via(s)
+       - decoupling        AUD_AVDD  U6.29 -> C140.1:   2.36 mm, 0 via(s)
+       - decoupling        AUD_AVDD  U6.34 -> C117.1:   3.68 mm, 0 via(s)
+       - codec_ref         DREG18    U6.7 -> C118.1:   2.43 mm, 0 via(s)
+       - codec_ref         DREG33    U6.8 -> C119.1:   2.43 mm, 0 via(s)
+       - codec_ref         AREG36    U6.39 -> C120.1:   2.31 mm, 0 via(s)
+       - codec_ref         VREF      U6.27 -> C121.1:   3.44 mm, 0 via(s)
+       - codec_ref         LOBS      U6.31 -> C122.1:   4.57 mm, 0 via(s)
+       - supply            AMP_5V    U7.14 -> C133.1:   2.02 mm, 0 via(s)
+       - charge_pump       AMP_VDDH  U7.12 -> C134.1:   3.21 mm, 0 via(s)
+       - charge_pump       AMP_VSS   U7.8 -> C135.1:   2.20 mm, 0 via(s)
+       - charge_pump       AMP_CPP   U7.11 -> C136.1:   1.97 mm, 0 via(s)
+       - charge_pump       AMP_CPN   U7.9 -> C136.2:   1.97 mm, 0 via(s)
+       - crystal           XIN       U1.20 -> Y1.1:   7.24 mm, 0 via(s)
+       - crystal           XOUT      U1.21 -> R1.1:   4.06 mm, 0 via(s)
+       - crystal           XOUT_X    R1.2 -> Y1.3:   2.28 mm, 0 via(s)
+       - crystal_load      XIN       Y1.1 -> C13.1:   2.52 mm, 0 via(s)
+       - crystal_load      XOUT_X    Y1.3 -> C14.1:   1.27 mm, 0 via(s)
+       - crystal           HUB_XI    U5.2 -> Y2.1:   1.91 mm, 0 via(s)
+       - crystal           HUB_XO    U5.1 -> Y2.3:   7.73 mm, 0 via(s)
+       - usb_termination   RP_DP     U1.47 -> R5.1:   4.39 mm, 0 via(s)
+       - usb_termination   RP_DN     U1.46 -> R6.1:   5.04 mm, 0 via(s)
+       - usb_termination   CM_DP     U6.43 -> R110.2:   1.69 mm, 0 via(s)
+       - usb_termination   CM_DN     U6.44 -> R111.2:   1.69 mm, 0 via(s)
+       - usb_hs            USB_DP    J1.A6 -> U5.12:  15.10 mm, 0 via(s)
+       - usb_hs            USB_DN    J1.B7 -> U5.11:  15.93 mm, 0 via(s)
+       - usb_fs            MCU_DP    R5.2 -> U5.6:  35.42 mm, 0 via(s)
+       - usb_fs            MCU_DN    R6.2 -> U5.5:  32.71 mm, 0 via(s)
+       - usb_fs            AUD_DP    R110.1 -> U5.4: 110.24 mm, 0 via(s)
+       - usb_fs            AUD_DN    R111.1 -> U5.3: 108.47 mm, 0 via(s)
+       - jack_esd          HP_L      J3.T -> D105.1:   3.78 mm, 0 via(s)
+       - jack_esd          HP_R      J3.R1 -> D106.1:   3.78 mm, 0 via(s)
+       - jack_esd          MIC       J3.S -> D107.1:   4.10 mm, 0 via(s)
+       - vbus_clamp        VBUS      J1.A9 -> D108.1:   3.92 mm, 0 via(s)
+       - usb_fs            AUD       pair: D+ and D- differ by 1.77 mm (<= 5 mm)
+       - usb_fs            MCU       pair: D+ and D- differ by 2.71 mm (<= 5 mm)
+       - usb_hs            USB       pair: D+ and D- differ by 0.83 mm (<= 3.8 mm)
+       - limits: decoupling <= 5 mm, decoupling_shared <= 8 mm, regulator <= 2.5 mm, supply <= 5 mm, codec_ref <= 6 mm, charge_pump <= 5 mm, crystal <= 8 mm, crystal_load <= 3 mm, usb_hs <= 25 mm, usb_fs <= 150 mm, usb_termination <= 6 mm, jack_esd <= 6 mm, vbus_clamp <= 6 mm; no vias anywhere
 [PASS] D01  LEDs: polarity, series resistor, current within LED / driver limits
        source: C2286.pdf (KT-0603R) p.3 (IF max 25 mA, VF 1.8-2.4 V at 20 mA, VR 5 V), p.4 (VF bins 1.9-2.0 V); rp2040-datasheet.pdf 5.5.2.1 Table 614 p.612 (GPIO0-25 Digital IO (FT), GPIO26-29 Digital IO / Analogue, not FT; drive 2/4/8/12 mA, default 4 mA), 5.5.3.1 Table 622 p.614 (VPIN abs max IOVDD + 0.5 V), 5.5.3.4 Table 625 p.615-616 (VIH max IOVDD + 0.3 V; VOH >= 2.62 V at the selected drive current, 3.3 V; RPU / RPD 50-80 kOhm; IIOVDD_MAX = IIOVSS_MAX = 50 mA for all GPIO and QSPI pins together), 5.5.3.5 p.617
        - D103 (LED red): anode(2) LED_RED -> [gpio] ; cathode(1) LED_RED_K -> [gnd via 1k]
-       -   I ~ 1.3 mA (3.3 V - Vf 2.00 V) / 1k ; LED IF max 25 mA
-       -   within the default 4 mA drive (VOH >= 2.62 V at 4 mA, Table 625); counts toward the 50 mA all-pin limit (IIOVDD_MAX)
-       -   active-high LED on RP2040 pin 39 GPIO27/ADC1
-       - matrix.status_led PIN_27 = pad 39 GPIO27/ADC1: drives ['D103']
-[WARN] R01  RESET (RUN) and BOOT (QSPI_SS strap) push buttons between their signal and GND, unused pads open
-       source: C318884.pdf (TS-1187A) p.1 (circuit diagram: A-B and C-D joined internally, contact between the two pairs; 50 mA 12 VDC)
-       - SW101 (BOOT) (BOOT: QSPI_SS through R3 1k): {'1': 'BOOT', '2': '<unconnected>', '3': '<unconnected>', '4': 'GND'}
-       - datasheet: pads A-B and C-D are joined internally; it only shows letters, so the footprint's 1-4 numbering cannot be verified here - on the bare board measure that pad 1 to pad 4 is OPEN when not pressed (if they are an internal pair the switch is always closed)
-       - SW102 (RESET) (RESET: RUN): {'1': 'RESET', '2': '<unconnected>', '3': '<unconnected>', '4': 'GND'}
-       - datasheet: pads A-B and C-D are joined internally; it only shows letters, so the footprint's 1-4 numbering cannot be verified here - on the bare board measure that pad 1 to pad 4 is OPEN when not pressed (if they are an internal pair the switch is always closed)
+       -   I ~ 1.3 mA (Vf 2.00 V, 1k) ; LED IF max 25 mA
+       -   within the default 4 mA drive (VOH >= 2.62 V at 4 mA, Table 625)
+       -   active-high, on the RP2040's GPIO28/ADC2 (40)
+       - matrix.status_led PIN_28 = pad 40 GPIO28/ADC2: drives ['D103']
+[PASS] R01  RESET (RUN) and BOOT (QSPI_SS strap) push buttons: signal and GND on two pads that only the contact can join
+       source: C318884.pdf (TS-1187A) p.1 (circuit diagram: two pairs of neighbouring pins, each pair joined inside, the contact between the pairs; 50 mA 12 VDC; the drawing does not number the pins)
+       - SW101 (BOOT) (BOOT: QSPI_SS through R3 1k): {'1': 'BOOT', '4': 'GND'}
+       - pads ['1', '4'] are diagonal: whichever pair of neighbours is one terminal inside, only the contact joins these two
+       - SW102 (RESET) (RESET: RUN): {'1': 'RESET', '4': 'GND'}
+       - pads ['1', '4'] are diagonal: whichever pair of neighbours is one terminal inside, only the contact joins these two
        - contact rating 50 mA / 12 V: fine for logic-level straps; no debouncing needed (reset / boot strap)
-[PASS] T01  test points sit on real nets
+[PASS] T01  test points sit on the nets their names promise
        source: netlist structure (no datasheet needed)
        - TP1 (SWDIO) -> SWDIO
        - TP2 (SWCLK) -> SWCLK
-       - TP3 (3V3) -> 3V3[=VDD]
        - TP4 (GND) -> GND
-       - TP5 (RESET) -> RESET
+       - TP3 (3V3) -> 3V3[=VDD]
        - TP6 (VBUS) -> VBUS
-[PASS] N01  no floating passive / IC pin; single-pin nets only on NC or spare pins; no self-shorted part
+[PASS] K01  key matrix cells: pin 1 on a column, pin 2 on a private net with one diode anode, cathode on a row
+       source: C81598.pdf (1N4148W) p.1 (PINNING: 1 cathode, 2 anode; VR 75 V, IF(AV) 150 mA, VF <= 0.715 V at 1 mA)
+       - 57 of 57 keys well formed: column -> switch -> 1N4148W -> row; 75 V / 150 mA far above matrix levels
+[PASS] K02  row / column nets pure (one RP2040 pin each), no duplicate cell, the pin map of the firmware agrees
+       source: C81598.pdf (1N4148W) p.1 (PINNING: 1 cathode, 2 anode; VR 75 V, IF(AV) 150 mA, VF <= 0.715 V at 1 mA)
+       - 4 rows x 17 columns, 57 cells occupied, rows ['PIN_21', 'PIN_20', 'PIN_19', 'PIN_18'], cols ['PIN_27', 'PIN_26', 'PIN_25', 'PIN_24', 'PIN_23', 'PIN_22', 'PIN_16', 'PIN_11', 'PIN_10', 'PIN_9', 'PIN_8', 'PIN_7', 'PIN_6', 'PIN_5', 'PIN_4', 'PIN_3', 'PIN_2']
+[PASS] K03  the sound card's three RP2040 pins are the ones the firmware uses (load switch, amplifier, VBUS sense)
        source: netlist structure (no datasheet needed)
-       - U1.17 (rp2040 GPIO14) unconnected - allowed
-       - U1.18 (rp2040 GPIO15) unconnected - allowed
-       - U1.27 (rp2040 GPIO16) unconnected - allowed
-       - U1.28 (rp2040 GPIO17) unconnected - allowed
-       - U1.40 (rp2040 GPIO28/ADC2) unconnected - allowed
-       - SW101.2 (tact 2) unconnected - allowed
-       - SW101.3 (tact 3) unconnected - allowed
-       - SW102.2 (tact 2) unconnected - allowed
-       - SW102.3 (tact 3) unconnected - allowed
-       - J1.A8 (usbc SBU1) unconnected - allowed
-       - J1.B8 (usbc SBU2) unconnected - allowed
-       - U3.4 (ldo NC) unconnected - allowed
-       - U5.3 (hub DM4) unconnected - allowed
-       - U5.4 (hub DP4) unconnected - allowed
-       - U5.9 (hub DM1) unconnected - allowed
-       - U5.10 (hub DP1) unconnected - allowed
-       - U5.13 (hub RESET#/CDP) unconnected - allowed
-       - U5.14 (hub PGANG) unconnected - allowed
-       - U6.1 (codec SPDIFO) unconnected - allowed
-       - U6.2 (codec DR) unconnected - allowed
-       - U6.3 (codec DW) unconnected - allowed
-       - U6.4 (codec SK) unconnected - allowed
-       - U6.5 (codec CS) unconnected - allowed
-       - U6.6 (codec MUTER) unconnected - allowed
-       - U6.11 (codec NC) unconnected - allowed
-       - U6.12 (codec LEDO) unconnected - allowed
-       - U6.13 (codec GPIO3) unconnected - allowed
-       - U6.15 (codec GPIO4) unconnected - allowed
-       - U6.16 (codec SDIN) unconnected - allowed
-       - U6.17 (codec ADSCLK) unconnected - allowed
-       - U6.18 (codec MUTEP) unconnected - allowed
-       - U6.19 (codec ADLRCK) unconnected - allowed
-       - U6.20 (codec ADMCLK) unconnected - allowed
-       - U6.21 (codec LEDR) unconnected - allowed
-       - U6.28 (codec NC) unconnected - allowed
-       - U6.39 (codec VOLUP) unconnected - allowed
-       - U6.40 (codec PDSW) unconnected - allowed
-       - U6.43 (codec GPIO1) unconnected - allowed
-       - U6.44 (codec SDOUT) unconnected - allowed
-       - U6.45 (codec DAMCLK) unconnected - allowed
-       - U6.46 (codec DALRCK) unconnected - allowed
-       - U6.47 (codec DASCLK) unconnected - allowed
-       - U6.48 (codec VOLDN) unconnected - allowed
-       - U8.4 (loadsw NC) unconnected - allowed
-[PASS] K01  key matrix cells: pin1 on COL, pin2 on a private net with one diode anode, cathode on ROW
-       source: C81598.pdf (1N4148W) p.1 (PINNING: 1 cathode, 2 anode; VR 75 V, IF(AV) 150 mA, VF <= 0.715 V at 1 mA)
-       - 57 switch cells analysed (57 keys, 0 encoder pushes): col -> switch -> 1N4148W anode, cathode -> row
-       - every cell well formed; diode reverse rating 75 V / 150 mA far above matrix levels
-[PASS] K02  row/column nets pure (one RP2040 pin each), no duplicate cell, metadata agrees
-       source: C81598.pdf (1N4148W) p.1 (PINNING: 1 cathode, 2 anode; VR 75 V, IF(AV) 150 mA, VF <= 0.715 V at 1 mA)
-       - 4 rows x 17 columns, 57 cells occupied, rows ['GPIO10', 'GPIO20', 'GPIO18', 'GPIO19'], cols ['GPIO26', 'GPIO25', 'GPIO24', 'GPIO23', 'GPIO22', 'GPIO21', 'GPIO11', 'GPIO9', 'GPIO8', 'GPIO7', 'GPIO6', 'GPIO4', 'GPIO3', 'GPIO2', 'GPIO1', 'GPIO0', 'GPIO5']
-       - gpio metadata (22 entries) agrees with the netlist
-[SKIP] K03  rotary encoders
-       source: C470754.pdf (Alps EC11) p.1 (rating 10 mA 5 V DC; A/B two-phase output), p.3 (terminals A C B, C common; separate push-switch terminals)
-       - no encoders in this netlist
-[SKIP] B01  bootloader pin usage
-       source: reference/bluemicro_nrf52840_board.h (LED_PRIMARY_PIN P1.04, LED_SECONDARY_PIN P1.10, LED_STATE_ON 1, BUTTON_DFU P0.18 = RESET, BUTTON_DFU_OTA P1.01 not on the module)
-       - no E73: the RP2040 boots from its USB boot ROM (BOOTSEL strap checked in Q08)
+       - amplifier: PIN_1 = pad 3 on AMP_ON
+       - enable: PIN_0 = pad 2 on AUD_EN
+       - vbus_sense: PIN_29 = pad 41 on VBUS_SENSE
 ----------------------------------------------------------------------------------------------------
-SUMMARY: 45 PASS, 0 FAIL, 3 WARN, 23 SKIP
+SUMMARY: 49 PASS, 0 FAIL, 1 WARN, 0 SKIP
 WARN:
   Q04 RP2040 decoupling: 100 nF per IOVDD / USB_VDD / ADC_AVDD / DVDD pin, 1 uF at VREG_VIN and at VREG_VOUT
-  A06 CM108B microphone: MICIN AC-coupled from the mic contact, VBIAS through resistors, bias current
-  R01 RESET (RUN) and BOOT (QSPI_SS strap) push buttons between their signal and GND, unused pads open
 

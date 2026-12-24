@@ -15,13 +15,13 @@ mod keyboard {
     use crate::sound_card::SoundCard;
 
     // The body is pasted into the generated `main` (after chip init), so `p` (the embassy-rp peripherals) is in scope.
-    // The pins are the board's (pcb/circuit.py RP_FIXED; ../gen_firmware.py checks them): GPIO12 the sound card's
-    // supply switch, GPIO13 the amplifier's EN, GPIO29 (ADC3) VBUS through the divider.
+    // The pins are the board's (pcb/circuit.py RP_FIXED; ../gen_firmware.py checks them): GPIO0 the sound card's
+    // supply switch, GPIO1 the amplifier's EN, GPIO29 (ADC3) VBUS through the divider.
     #[register_processor(event)]
     fn sound_card() -> SoundCard {
         SoundCard::new(
-            ::embassy_rp::gpio::Output::new(p.PIN_12, ::embassy_rp::gpio::Level::Low),
-            ::embassy_rp::gpio::Output::new(p.PIN_13, ::embassy_rp::gpio::Level::Low),
+            ::embassy_rp::gpio::Output::new(p.PIN_0, ::embassy_rp::gpio::Level::Low),
+            ::embassy_rp::gpio::Output::new(p.PIN_1, ::embassy_rp::gpio::Level::Low),
             ::embassy_rp::adc::Adc::new_blocking(p.ADC, ::embassy_rp::adc::Config::default()),
             ::embassy_rp::adc::Channel::new_pin(p.PIN_29, ::embassy_rp::gpio::Pull::None),
         )

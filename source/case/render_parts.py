@@ -79,7 +79,7 @@ def switch_parts():
 
 def export_glb(src, dst, origin, extra, footprints=()):
     # KICAD6_3RD_PARTY: the kiswitch footprints look for their 3D models (hotswap sockets, stabilizers) there; the
-    # lib/... models (module, headset jack) are found from source/, where make runs this
+    # lib/... model of the headset jack is found from source/, where make runs this
     cmd = [KCLI, "pcb", "export", "glb", "-f", "--subst-models", "--user-origin", "%gx%gmm" % tuple(origin),
            "-D", "KICAD6_3RD_PARTY=%s" % (HERE.parent / "lib"), *extra, "-o", str(dst), str(src)]
     out = subprocess.run(cmd, check=True, capture_output=True, text=True)

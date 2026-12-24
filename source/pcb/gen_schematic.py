@@ -1,15 +1,17 @@
-"""Writes the KiCad schematic of the board from pcb/circuit.py (and the matrix pin map chosen by gen_pcb.py).
+"""Writes the KiCad schematic of the board from pcb/circuit.py.
 
     $KPY pcb/gen_schematic.py     -> build/sch/lira.kicad_sch (+ .kicad_pro)
 
 Every pin carries a global label with its net name (no wires between parts), which is what the ERC, the netlist
 export and the checks need; symbols come from KiCad's own libraries (embedded) except the RP2040, the hub, the codec,
-the amplifier, the load switch and the push buttons, drawn as plain boxes. The deviations from the reference design are printed on the sheet.
+the amplifier, the load switch and the push buttons, drawn as plain boxes. The reasons behind the circuit (circuit.NOTES)
+are printed on the sheet.
 """
 import datetime
 import json
 import re
 import sys
+import textwrap
 import uuid
 from pathlib import Path
 
@@ -23,6 +25,8 @@ import layout as L  # noqa: E402
 from paths import BUILD  # noqa: E402
 
 G = 1.27  # schematic grid (mm)
+# where a symbol's own places for reference and value would hit a label
+FIELDS = {"U4": ((-2.7, 5.7, " (justify right)"), (-2.7, 3.8, " (justify right)"))}
 FONT = "(effects (font (size 1.27 1.27)))"
 
 
@@ -41,9 +45,10 @@ def box_symbol(name, left, right, width=20.32, pin_len=3.81, ref="U"):
     n = max(len(left), len(right))
     h = (n + 1) * 2.54
     half_w, half_h = width / 2, h / 2
+    left_font = FONT[:-1] + " (justify left))"
     out = ['(symbol "%s" (pin_names (offset 1.016)) (exclude_from_sim no) (in_bom yes) (on_board yes)' % name,
-           '  (property "Reference" "%s" (at %g %g 0) %s)' % (ref, -half_w, half_h + 1.27, FONT),
-           '  (property "Value" "%s" (at %g %g 0) %s)' % (name, -half_w, -half_h - 1.27, FONT),
+           '  (property "Reference" "%s" (at %g %g 0) %s)' % (ref, -half_w, half_h + 1.27, left_font),
+           '  (property "Value" "%s" (at %g %g 0) %s)' % (name, -half_w, -half_h - 1.27, left_font),
            '  (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))',
            '  (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))',
            '  (symbol "%s_0_1" (rectangle (start %g %g) (end %g %g) (stroke (width 0.254) (type default)) '
@@ -80,13 +85,13 @@ def tps22919_symbol():
                       [(6, "VOUT", "power_out"), (5, "QOD", "passive"), (4, "NC", "no_connect")], width=15.24)
 
 
-def tpa6132a2_symbol():
-    left = [(14, "VDD", "power_in"), (13, "EN", "input"), (6, "G0", "input"), (7, "G1", "input"), (1, "INL-", "input"),
+def pam8908_symbol():
+    left = [(14, "PVDD", "power_in"), (13, "EN", "input"), (6, "G0", "input"), (7, "G1", "input"), (1, "INL-", "input"),
             (2, "INL+", "input"), (3, "INR+", "input"), (4, "INR-", "input"), (10, "PGND", "power_in"),
             (17, "EP", "passive")]
     right = [(16, "OUTL", "output"), (5, "OUTR", "output"), (15, "SGND", "passive"), (12, "HPVDD", "power_out"),
-             (8, "HPVSS", "power_out"), (11, "CPP", "passive"), (9, "CPN", "passive")]
-    return box_symbol("TPA6132A2", left, right, width=20.32)
+             (8, "HPVSS", "power_out"), (11, "CAP+", "passive"), (9, "CAP-", "passive")]
+    return box_symbol("PAM8908", left, right, width=20.32)
 
 
 def sw_push_4_symbol():
@@ -106,27 +111,24 @@ def ch334p_symbol():
     return box_symbol("CH334P", left, right, width=22.86)
 
 
-def cm108b_symbol():
-    left = [(29, "AVDD", "power_in"), (34, "AVDD", "power_in"), (35, "DVDD", "power_in"), (8, "DREG18", "power_out"),
-            (9, "DREG33", "power_out"), (37, "AREG36", "power_out"), (26, "VREF", "passive"), (31, "LOBS", "output"),
-            (41, "USBDP", "bidirectional"), (42, "USBDM", "bidirectional"), (23, "TEST", "input"),
-            (14, "DVSS", "power_in"), (36, "DVSS", "passive"), (24, "AVSS", "passive"), (33, "AVSS", "passive"),
-            (7, "PWRSEL", "input"), (10, "MODE", "input"), (22, "ADSEL", "input"), (38, "MSEL", "input"),
-            (6, "MUTER", "input"), (18, "MUTEP", "input"), (39, "VOLUP", "input"), (48, "VOLDN", "input"),
-            (40, "PDSW", "open_collector")]
-    right = [(30, "LOL", "output"), (32, "LOR", "output"), (25, "VBIAS", "output"), (27, "MICIN", "input"),
-             (1, "SPDIFO", "output"), (2, "DR", "input"), (3, "DW", "output"), (4, "SK", "output"), (5, "CS", "output"),
-             (12, "LEDO", "output"), (21, "LEDR", "output"), (13, "GPIO3", "bidirectional"),
-             (15, "GPIO4", "bidirectional"), (43, "GPIO1", "bidirectional"), (16, "SDIN", "input"),
-             (17, "ADSCLK", "output"), (19, "ADLRCK", "output"), (20, "ADMCLK", "output"), (44, "SDOUT", "output"),
-             (45, "DAMCLK", "output"), (46, "DALRCK", "output"), (47, "DASCLK", "output"), (11, "NC", "no_connect"),
-             (28, "NC", "no_connect")]
-    return box_symbol("CM108B", left, right, width=25.4)
+def hs100b_symbol():
+    left = [(29, "AVDD", "power_in"), (34, "AVDD", "power_in"), (35, "DVDD", "power_in"), (7, "DREG18", "power_out"),
+            (8, "DREG33", "power_out"), (39, "AREG36", "power_out"), (27, "VREF", "passive"), (31, "LOBS", "output"),
+            (43, "USBDP", "bidirectional"), (44, "USBDM", "bidirectional"), (20, "TEST", "input"),
+            (12, "DVSS", "power_in"), (36, "DVSS", "passive"), (25, "AVSS", "passive"), (33, "AVSS", "passive"),
+            (10, "MODE", "input"), (6, "PWRSEL", "input"), (40, "MSEL", "input"),
+            (5, "MUTER", "input"), (17, "MUTEP", "input"), (41, "VOLUP", "input"), (47, "VOLDN", "input"),
+            (42, "PDSW", "open_collector")]
+    right = [(30, "LOL", "output"), (32, "LOR", "output"), (26, "VBIAS", "output"), (28, "MICIN", "input"),
+             (1, "DR", "input"), (2, "DW", "output"), (3, "SK", "output"), (4, "CS", "output"),
+             (11, "LEDO", "output"), (19, "LEDR", "output")]
+    right += [(n, "NC", "no_connect") for n in (9, 13, 14, 15, 16, 18, 21, 22, 23, 24, 37, 38, 45, 46, 48)]
+    return box_symbol("HS-100B", left, right, width=25.4)
 
 
 CUSTOM = {"lira:RP2040": rp2040_symbol, "lira:SW_PUSH_4": sw_push_4_symbol,
-          "lira:TPS22919": tps22919_symbol, "lira:TPA6132A2": tpa6132a2_symbol,
-          "lira:CH334P": ch334p_symbol, "lira:CM108B": cm108b_symbol}
+          "lira:TPS22919": tps22919_symbol, "lira:PAM8908": pam8908_symbol,
+          "lira:CH334P": ch334p_symbol, "lira:HS-100B": hs100b_symbol}
 
 
 def library_symbol(spec):
@@ -135,18 +137,26 @@ def library_symbol(spec):
     lib, name = spec.split(":")
     block = kicad_sym.symbol_text(lib, name)
     m = re.search(r'\(extends "([^"]+)"\)', block)
-    if m:
+    if m:  # the derived symbol only redefines properties: take the parent's drawing with the derived properties
         parent = m.group(1)
-        pblock = kicad_sym.symbol_text(lib, parent)
-        # the derived symbol only redefines properties: take the parent's drawing with the derived properties
-        props = dict(re.findall(r'\(property "(Value|Datasheet|Description|ki_keywords)" "((?:[^"\\]|\\.)*)"', block))
-        for k, v in props.items():
-            pblock = re.sub(r'\(property "%s" "(?:[^"\\]|\\.)*"' % k, '(property "%s" "%s"' % (k, v.replace("\\", "\\\\")), pblock, count=1)
-        block = pblock.replace('(symbol "%s_' % parent, '(symbol "%s_' % name)
+        drawing = kicad_sym.symbol_text(lib, parent)
+        for p in re.finditer(r'\(property "[^"]+"', block):
+            old = drawing.find(p.group(0))
+            if old >= 0:
+                drawing = drawing.replace(kicad_sym.balanced(drawing, old), kicad_sym.balanced(block, p.start()), 1)
+        block = drawing.replace('(symbol "%s_' % parent, '(symbol "%s_' % name)
         block = block.replace('(symbol "%s"' % parent, '(symbol "%s"' % name, 1)
     pins = {num: (x, y, angle) for num, _, _, x, y, angle in kicad_sym.pins(block)}
     block = block.replace('(symbol "%s"' % name, '(symbol "%s"' % spec, 1)
     return block, pins
+
+
+def field_at(symbol, name):
+    """(x, y, justification) that a symbol's drawing gives to one of its fields (y points up)."""
+    field = kicad_sym.balanced(symbol, symbol.index('(property "%s"' % name))
+    x, y = re.search(r'\(at ([-\d.]+) ([-\d.]+)', field).groups()
+    just = re.search(r'\(justify ([a-z ]+)\)', field)
+    return float(x), float(y), " (justify %s)" % just.group(1) if just else ""
 
 
 # ------------------------------------------------------------------------------------------------ the sheet
@@ -200,26 +210,23 @@ class Sheet:
             self.wire(x, y + dy, x + 2.54, y + dy)
             self.label(net, x + 2.54, y + dy, 0)
 
-    def place(self, part, x, y, show_value=True):
+    def place(self, part, x, y):
         """Symbol instance of a circuit.Part at (x, y) (rotation 0) with a label or no-connect on every pin."""
         self.placed = getattr(self, "placed", set()) | {part.ref}
         text, pins = self.symbol(part.symbol)
         x, y = snap(x), snap(y)
-        # reference above the symbol, value below it (the pins' extent approximates the body)
-        top = y - max(py for _, py, _ in pins.values()) - 1.5
-        bottom = y - min(py for _, py, _ in pins.values()) + 3.0
-        left = x + min(px for px, _, _ in pins.values())
-        right = x + max(px for px, _, _ in pins.values()) + 1.27
-        # the value goes where no label is: right of the body for parts with vertical pins, below it otherwise
-        vertical = any(a in (90, 270) for _, _, a in pins.values())
-        vx, vy = (right, y + 0.6) if vertical and len(pins) <= 2 else (left, bottom)
-        props = [('Reference', part.ref, False, left, top), ('Value', part.value if show_value else "", not show_value, vx, vy),
-                 ('Footprint', part.footprint, True, x, y), ('Datasheet', "", True, x, y), ('Description', part.note, True, x, y)]
-        if part.lcsc:
-            props.append(("LCSC", part.lcsc, True, x, y))
+        if part.ref in FIELDS:
+            ref_at, value_at = FIELDS[part.ref]
+        elif len(pins) == 2 and all(a in (90, 270) for _, _, a in pins.values()):
+            # a small vertical part has its labels above and below: reference and value beside the body
+            ref_at, value_at = (3.05, 1.1, " (justify left)"), (3.05, -1.1, " (justify left)")
+        else:
+            ref_at, value_at = field_at(text, "Reference"), field_at(text, "Value")
+        props = [("Reference", part.ref, *ref_at), ("Value", part.value, *value_at)]
+        props += [(k, v, 0, 0, " (hide yes)") for k, v in (
+            ("Footprint", part.footprint), ("Datasheet", ""), ("Description", part.note), ("LCSC", part.lcsc)) if v is not None]
         prop_text = "\n".join('    (property "%s" "%s" (at %g %g 0) (effects (font (size 1.27 1.27))%s))' % (
-            k, v.replace("\\", "\\\\").replace('"', '\\"'), px, py, " (hide yes)" if hide else " (justify left)")
-            for k, v, hide, px, py in props)
+            k, v.replace("\\", "\\\\").replace('"', '\\"'), x + dx, y - dy, style) for k, v, dx, dy, style in props)
         pin_text = "\n".join('    (pin "%s" (uuid "%s"))' % (num, uid()) for num in pins)
         self.items.append(
             '(symbol (lib_id "%s") (at %g %g 0) (unit 1) (exclude_from_sim no) (in_bom %s) (on_board yes) (dnp %s) '
@@ -256,7 +263,7 @@ class Sheet:
         out = ['(kicad_sch', '  (version 20250114)', '  (generator "eeschema")', '  (generator_version "9.0")',
                '  (uuid "%s")' % self.root, '  (paper "%s")' % paper,
                '  (title_block (title "%s") (date "%s") (rev "%s") (company "generated by source/pcb/gen_schematic.py"))'
-               % (self.title, datetime.date.today().isoformat(), "B"),
+               % (self.title, datetime.date.today().isoformat(), "C"),
                '  (lib_symbols', libs, '  )'] + self.items + [
                '  (sheet_instances (path "/" (page "1")))', '  (embedded_fonts no)', ')']
         path.write_text("\n".join(out), encoding="utf-8")
@@ -265,35 +272,30 @@ class Sheet:
 # ------------------------------------------------------------------------------------------------- layout
 
 def build():
-    iface = json.loads((BUILD / "pcb/interface.json").read_text())
-    gpio = {int(k): v for k, v in iface["gpio"].items()}
-    parts = {p.ref: p for p in circuit.electronics(gpio) + circuit.matrix(L.KEYS)}
-    sh = Sheet("Lira (wired)")
-    sh.text("Lira, wired: Raspberry Pi RP2040, USB-C only (no battery), %d keys, built-in USB sound card"
-            % len(L.SWITCHES), 20, 18, 2.54, True)
-    sh.text("The wireless board (branch main: nRF52840 module, Li-Po) with the radio and the battery taken out; the RP2040 "
-            "follows Raspberry Pi's 'Hardware design with RP2040' (the Pico's circuit). Differences from the wireless "
-            "board:", 20, 23)
-    import textwrap
-    y = 27
-    for i, d in enumerate(circuit.DEVIATIONS):
+    parts = {p.ref: p for p in circuit.electronics() + circuit.matrix(L.KEYS)}
+    sh = Sheet("Lira")
+    sh.text("Lira: a wired keyboard, %d keys, Raspberry Pi RP2040, with a USB sound card built in" % len(L.SWITCHES),
+            20, 18, 2.54, True)
+    y = 23
+    for i, d in enumerate(circuit.NOTES):
         for line in textwrap.wrap("%d. %s" % (i + 1, d), 380, subsequent_indent="   "):
-            sh.text(line, 22, y)
+            sh.text(line, 20, y)
             y += 3.0
 
     def block(title, x, y):
         sh.text(title, x, y, 1.778, True)
 
     # --- USB and ESD
-    block("USB-C (sink: 5.1k on each CC), ESD protection, VBUS TVS and damped bulk capacitor", 20, 62)
+    block("USB-C receptacle, ESD array, VBUS clamp and damped bulk", 20, 62)
     sh.place(parts["J1"], 45, 95)
     sh.place(parts["R108"], 82, 80)
     sh.place(parts["R109"], 97, 80)
     sh.place(parts["U4"], 92, 108)
     sh.place(parts["TP6"], 112, 107)
-    sh.place(parts["D108"], 72, 120)
-    sh.place(parts["R7"], 87, 125)
-    sh.place(parts["C104"], 102, 125)
+    sh.place(parts["D108"], 62, 129)
+    sh.place(parts["R7"], 78, 132)
+    sh.place(parts["C104"], 95, 132)
+    sh.place(parts["C143"], 112, 132)
     # --- 3.3 V regulator
     block("3.3 V regulator AP2112K from VBUS (EN tied to VIN), also for the hub; 4.7 uF bulk at the RP2040", 130, 62)
     sh.place(parts["U3"], 155, 80)
@@ -307,19 +309,17 @@ def build():
     sh.place(parts["C13"], 172, 115)
     sh.place(parts["C14"], 187, 115)
     sh.place(parts["R1"], 202, 115)
-    sh.place(parts["U2"], 232, 120)
-    sh.place(parts["C15"], 262, 115)
-    sh.place(parts["R2"], 262, 135)
+    sh.place(parts["U2"], 240, 120)
+    sh.place(parts["C15"], 268, 115)
+    sh.place(parts["R2"], 268, 135)
     # --- BOOT, RESET
     block("BOOT: QSPI_SS to GND through 1k (USB boot ROM); RESET: RUN to GND, 10k pull-up", 130, 142)
     sh.place(parts["R3"], 145, 157)
     sh.place(parts["SW101"], 170, 157)
     sh.place(parts["R4"], 200, 157)
     sh.place(parts["SW102"], 225, 157)
-    sh.place(parts["TP5"], 250, 154)
     # --- the RP2040's decoupling
-    block("RP2040 decoupling: 100 nF at IOVDD 1, 22, 42, 49, ADC_AVDD and DVDD 23 (USB_VDD shares 49's, IOVDD 10 / 33 "
-          "1's / 42's, DVDD 50 VREG_VOUT's 1 uF); 1 uF at VREG_VIN and VREG_VOUT", 130, 172)
+    block("RP2040 decoupling, in 0402 at the pins (which pins share one: note 2)", 130, 172)
     for i, ref in enumerate(("C1", "C3", "C5", "C6", "C8", "C9", "C11", "C12")):
         col, row = divmod(i, 2)
         sh.place(parts[ref], 140 + 22 * col, 182 + 16 * row)
@@ -328,7 +328,7 @@ def build():
         sh.place(parts[ref], 290 + 18 * i, 195)
     # --- RP2040, USB resistors, LED, SWD
     block("Raspberry Pi RP2040 (1.1 V core from its own regulator: VREG_VOUT -> DVDD); USB through 27 ohm to the hub's "
-          "port 3; status LED (Caps Lock) on a GPIO; SWD pads", 280, 62)
+          "port 3; status LED (Caps Lock) on GPIO28; SWD pads", 280, 62)
     sh.place(parts["U1"], 320, 113)
     sh.place(parts["R5"], 395, 80)
     sh.place(parts["R6"], 410, 80)
@@ -337,52 +337,53 @@ def build():
     for i, ref in enumerate(("TP1", "TP2", "TP4")):
         sh.place(parts[ref], 390 + 14 * i, 125)
     # --- power flags, so the ERC knows where the supplies come from
-    block("Supplies: VBUS from the receptacle, codec supplies from VBUS through ferrite beads", 280, 160)
-    for i, net in enumerate(("GND", "VBUS", "AUD_AVDD", "AUD_DVDD")):
+    block("Supplies: VBUS from the receptacle, the sound card's through ferrite beads", 280, 160)
+    for i, net in enumerate(("GND", "VBUS", "AUD_AVDD", "AUD_DVDD", "AMP_5V")):
         sh.power_flag(net, 290 + 18 * i, 172)
     # --- USB hub (left, under the USB block) and sound card (right of the RP2040)
-    block("USB hub CH334P (datasheet V2.91)", 20, 135)
-    sh.text("upstream from the receptacle, port 3 -> RP2040, port 2 -> codec", 20, 139)
-    sh.place(parts["U5"], 50, 172)
-    sh.place(parts["Y2"], 100, 150)
+    block("USB hub CH334P (datasheet V2.91)", 20, 145)
+    sh.text("upstream from the receptacle, port 3 -> RP2040, port 4 -> codec", 20, 149)
+    sh.place(parts["U5"], 50, 173)
+    sh.place(parts["Y2"], 105, 160)
     for i, ref in enumerate(("C110", "C112")):
-        sh.place(parts[ref], 85 + 15 * i, 178)
-    sh.text("12 MHz crystal without load capacitors (inside the CH334)", 20, 200)
-    sh.text("RESET#, PGANG and ports 1 / 4 left open; V5 and VDD33 on the 3.3 V rail (datasheet 6.4)", 20, 204)
-    block("Sound card CM108B (C-Media demo board v1.33 sheet 4, app notes v1.50); headset jack, CTIA", 440, 72)
-    sh.text("Open pins: internal pulls select headset mode (MODE low), 100 mA bus power (PWRSEL high),", 440, 76)
-    sh.text("internal ADC (ADSEL low), mixer on (MSEL high); R120-R123 strap them (10k). Jack: tip L, ring 1 R, ring 2 GND, sleeve mic.", 440, 79.5)
+        sh.place(parts[ref], 85 + 15 * i, 183)
+    sh.text("12 MHz crystal without load capacitors (inside the CH334); V5 and VDD33 on the 3.3 V rail (datasheet 6.4);",
+            20, 198)
+    sh.text("RESET#, PGANG and ports 1 / 2 left open", 20, 201)
+    block("Sound card: HS-100B codec and microphone input; capacitors as in the CM108B design", 440, 72)
+    sh.text("MODE low: headset; PWRSEL high: 100 mA bus power; MSEL high: sidetone mixer on. The unused pins are open.", 440, 76)
     sh.place(parts["U6"], 478, 122)
-    audio = ("C118", "C119", "C138", "C139", "R120", "R121", "R122", "R123", "C120", "C121", "C122", "C117", "C140", "C115", "C116", "L101", "L102",
-             "R110", "R111", "R114", "C127", "R115", "C128", "R116", "C129")
+    audio = ("C118", "C119", "C120", "C121", "C122", "R110", "C115", "C116", "L102", "C117", "C142", "R111", "L101", "C140",
+             "R114", "C127", "R115", "C128", "R116", "C129", "C141")
     for i, ref in enumerate(audio):
         col, row = divmod(i, 6)
-        sh.place(parts[ref], 508 + 15 * col, 90 + 17 * row)
+        sh.place(parts[ref], 508 + 19 * col, 90 + 17 * row)
     # --- the sound card's supply switch, headphone amplifier and jack (under the key matrix)
     y1 = 300
-    block("Sound card supply: TPS22919 load switch, on from GPIO12 (soft start); headphone amplifier TPA6132A2 "
-          "(DirectPath, 0 dB; -6 dB with JP3 closed), EN from GPIO13; headset jack, CTIA", 20, y1)
+    block("Sound card supply: TPS22919, on from GPIO0", 20, y1)
+    block("Headphone amplifier PAM8908, on from GPIO1: 0 dB, -6 dB with JP3 closed", 150, y1)
+    block("Headset jack, CTIA wiring", 332, y1)
     sh.place(parts["U8"], 45, y1 + 30)
     for i, ref in enumerate(("C130", "R118", "R119", "C113", "C114")):
         sh.place(parts[ref], 75 + 15 * i, y1 + 30)
     sh.place(parts["U7"], 175, y1 + 40)
-    amp = ("C123", "C126", "C133", "C134", "C135", "C136", "R112", "R113", "R124", "C124", "L103", "L104", "C125")
+    amp = ("C123", "C126", "L105", "C133", "C134", "C135", "C136", "R112", "R113", "R124", "L103", "C124", "L104", "C125")
     for i, ref in enumerate(amp):
         col, row = divmod(i, 4)
-        sh.place(parts[ref], 225 + 16 * col, y1 + 15 + 17 * row)
-    sh.place(parts["JP3"], 305, y1 + 20)  # horizontal symbols, with room for their labels on both sides
-    sh.place(parts["J3"], 345, y1 + 30)
+        sh.place(parts[ref], 225 + 20 * col, y1 + 15 + 17 * row)
+    sh.place(parts["JP3"], 312, y1 + 40)  # horizontal symbols, with room for their labels on both sides
+    sh.place(parts["J3"], 350, y1 + 30)
     for i, ref in enumerate(("D105", "D106", "D107")):
-        sh.place(parts[ref], 390, y1 + 20 + 10 * i)
-    import textwrap
-    lines = ["Differences from the C-Media demo board:"]
-    for i, d in enumerate(circuit.AUDIO_DEVIATIONS):
-        lines += textwrap.wrap("%d. %s" % (i + 1, d), 150, subsequent_indent="   ")
+        sh.place(parts[ref], 393, y1 + 20 + 10 * i)
+    lines = []
+    for i, d in enumerate(circuit.AUDIO_NOTES):
+        lines += textwrap.wrap("%d. %s" % (i + 1, d), 158, subsequent_indent="   ")
+    block("Notes on the sound card", 415, y1)
     for i, line in enumerate(lines):
-        sh.text(line, 20, y1 + 76 + 3.3 * i)
+        sh.text(line, 415, y1 + 6 + 3.0 * i)
     # --- key matrix
     y0 = 215
-    block("Key matrix, col2row: column -> switch -> diode (cathode on the row). Labels: (row,col) of each key.", 20, y0 - 5)
+    block("Key matrix, col2row: column -> switch -> diode (cathode on the row). Labels: (row,col) of each key.", 20, y0 - 6)
     keys = sorted(L.KEYS, key=lambda k: (k.row, k.col))
     for i, k in enumerate(keys, start=1):
         x = 30 + 29.21 * k.col

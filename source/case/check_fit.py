@@ -7,13 +7,17 @@ The pieces are read back from the exported STEP (collisions) and STL (rays) file
 rely on what gen_case.py meant to build: gen_case.py is imported only for the slab <-> world transform and the stack
 heights (deck, plate, PCB), which are the design inputs. Part positions come from the PCB (build/pcb/parts.json).
 
-  C  collisions: each inside part (enlarged by a clearance) vs each printed piece, boolean intersection
+  C  collisions: each inside part (enlarged by a clearance) vs each printed piece, boolean intersection; every
+     footprint under the PCB must have a height here, so that none is left out without a word
   A  assembly: the volume swept by the PCB (with all its parts) and by the plate while they are lowered into the
      bottom body, and by the top frame while it is lowered over the keycaps, must be free
   P  ports: USB-C and headset plug overmolds, the status LED seen from behind, paperclip path to the BOOT
      button
   S  screws: head seat, tip vs end of the hole, thread engaged in the insert, plastic around the inserts; top mount:
      the plate lies on the top frame, the bolt bosses clamp its back tabs, the backstops under the PCB
+  K  the plate in its two versions, FR4 (or laser cut) and printed in two pieces: every opening sits on its switch or
+     stabilizer of the PCB; the printed one is as thick as the clips and the screws want, clears the PCB, and goes in
+     like the other
   W  walls: local thickness of every piece (rays from the surface along the inward normal)
   O  printing: overhangs and bridges in the print orientation, bed size
 """
@@ -23,7 +27,8 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from build123d import Align, Cylinder, Polyline, Pos, RectangleRounded, extrude, import_step, make_face, offset
+from build123d import (Align, Cylinder, Polyline, Pos, RectangleRounded, Rot, extrude, import_step, make_face,
+                       offset)
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
@@ -40,25 +45,32 @@ from paths import BUILD  # noqa: E402
 PARTS = json.loads((BUILD / "pcb/parts.json").read_text())
 
 # ------------------------------------------------------------------ datasheet dimensions (mm) and test margins
-# height of each bottom-side part below the PCB, by footprint name
+# height of each bottom-side part below the PCB, by footprint name; 0 for bare copper
 HEIGHT_BELOW = [
     ("SW_Hotswap_Kailh", 1.95),  # CPG151101S11-type socket (C41430893; Kailh C2803348 discontinued): 1.85 +- 0.1
     ("QFN-56", 0.9),  # RP2040 QFN-56 7 x 7: 0.9 max (datasheet)
     ("SOIC-8_5.3x5.3", 2.16),  # W25Q128JVSIQ SOIC-8 208 mil: 2.16 max (Winbond package outline)
     ("USB_C_Receptacle_HRO", 3.26),  # HRO TYPE-C-31-M-12 (C165948): 3.26
     ("SW-SMD_4P-L5.1-W5.1", 1.5),  # TS-1187A (C318884): 5.1 x 5.1 x 1.5
-    ("SOT-23", 1.45), ("SOD-123", 1.35), ("_0603_", 1.0),
+    ("SOT-23", 1.45), ("SOD-123", 1.35), ("SOD-323", 1.1),
+    ("_0402_", 0.6), ("_0603_", 1.0), ("_0805_", 1.45), ("_1206_", 1.8),
+    ("CP_EIA-3216-18", 1.8),  # tantalum case A (TAJA106K016RNJ): 1.6 +0.2 -0.1
     # sound card
     ("PJ-320D-4A", 5.0),  # Hroparts PJ-320D-4A (C95562): body 5.0 high (nose 5.0 diameter)
-    ("LQFP-48", 1.6),  # CM108B LQFP-48 7 x 7: 1.6 max
+    ("LQFP-48", 1.6),  # HS-100B LQFP-48 7 x 7: 1.6 max
     ("WCH_QFN-16", 0.85),  # CH334P QFN-16 3 x 3: 0.85 max
     ("Crystal_SMD_3225", 1.0),  # 12 MHz 3225 crystal: 0.8-1.0
-    ("WQFN-16", 0.8),  # TPA6132A2 RTE: 0.8 max
+    ("WQFN-16", 0.65),  # PAM8908 U-QFN3030-16: 0.65 max
     ("SOT-363", 1.1),  # TPS22919 SC-70-6 (DCK): 1.1 max
+    ("SolderJumper", 0.0), ("TestPoint", 0.0), ("Fiducial", 0.0),
 ]
 PIN_BELOW = 1.9  # MX switch pins and posts: 3.3 below the housing = 1.7 below a 1.6 mm PCB (+0.2)
 STAB_HEAD = (5.5, 2.0)  # screw-in stabilizer: screw head + washer under the PCB, diameter x height
 PLATE_T = 1.6  # FR4 plate (1.5 mm aluminium is thinner: the FR4 plate is the worst case)
+SWITCH_BODY = (13.95, 0.5)  # MX housing where it goes through the plate: a square, corners rounded at least this much
+CLIP_T = (1.4, 1.6)  # plate thickness the switch clips hold on to (MX spec 1.5 +- 0.1)
+PLATE_TO_PCB = 0.8  # least gap between the ribs of the printed plate and the PCB
+PLATE_SEAM = (0.1, 0.4)  # gap between the two pieces of the printed plate: they step into each other
 KEYCAP_REST, TRAVEL = 6.5, 4.0  # keycap skirt above the plate top at rest (low profile: worst case), MX travel
 KEYCAP_GAP = 0.95  # keycap = key unit - 0.95
 USB_PLUG = (13.0, 7.5, 30.0)  # USB-C overmold width x height x length (common 12.4 x 6.5, bulky cables 13 x 7.5)
@@ -234,10 +246,8 @@ def ycyl(x, z, y0, y1, d):
 
 
 def height_below(fp):
-    for key, h in HEIGHT_BELOW:
-        if key in fp:
-            return h
-    return 0.0
+    """Height of a part under the PCB; None for a footprint that HEIGHT_BELOW does not know."""
+    return next((h for key, h in HEIGHT_BELOW if key in fp), None)
 
 
 def inside_parts(up=0.0, down=0.0):
@@ -318,6 +328,9 @@ def plate_with_openings():
 
 # ----------------------------------------------------------------------------------------------------- checks
 def check_collisions(pieces):
+    unknown = {fp["fp"]: fp["ref"] for fp in PARTS["footprints"] if fp["side"] == "B" and height_below(fp["fp"]) is None}
+    for name, ref in sorted(unknown.items()):
+        report("FAIL", "C", "%s (%s): no height for this footprint in HEIGHT_BELOW" % (name, ref))
     for name, solid, m, group in inside_parts():
         for piece, v in pieces.collide(solid).items():
             report("FAIL", "C", "%s (clearance %.2f) collides with %s: %.2f mm3" % (name, m, piece, v))
@@ -491,6 +504,87 @@ def check_screws(pieces):
         report("PASS" if ok and 0.3 <= G.PCB_BOT - stop <= 1.0 else "FAIL", "S", msg)
 
 
+def printed_plate():
+    """The two pieces of the printed plate as exported (turned over, top face on the bed), put back in the slab frame:
+    each has the plate's full depth and one of its two ends."""
+    x0, y0, x1, y1 = PARTS["plate"][0]["outer"]
+    out = {}
+    for side in ("left", "right"):
+        piece = Rot(180, 0, 0) * import_step(str(BUILD / "case" / ("plate-print-%s.step" % side)))
+        b = piece.bounding_box()
+        dx = x0 - b.min.X if side == "left" else x1 - b.max.X
+        out[side] = Pos(dx, (y0 + y1) / 2 - (b.min.Y + b.max.Y) / 2, G.PLATE_TOP - b.max.Z) * piece
+    return out
+
+
+def plate_thickness(plates, x, y):
+    """Thickness of a plate at slab (x, y), from the solids in the slab frame; 0 where there is none."""
+    probe = Pos(x, y, G.PLATE_TOP - 20) * Cylinder(0.05, 40, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    return sum(volume(p & probe) for p in plates) / (math.pi * 0.05 ** 2)
+
+
+def check_plates(pieces):
+    x0, y0, x1, y1 = PARTS["plate"][0]["outer"]
+    fr4 = PARTS["plate"][0]["holes"]
+    printed = printed_plate()
+    # the openings: the PCB's switches and stabilizers against the holes of the FR4 plate and the printed solids
+    want = []
+    for fp in PARTS["footprints"]:
+        if "SW_Hotswap_Kailh" in fp["fp"]:
+            want.append((fp["ref"], fp["xy"], (SWITCH_BODY[0], SWITCH_BODY[0])))
+        elif "Stabilizer" in fp["fp"]:
+            big = [p["xy"] for p in fp["pads"] if p["drill"] > 3.5]  # the housing's post, one per side
+            small = [p["xy"] for p in fp["pads"] if 0 < p["drill"] <= 3.5]
+            for x, y in big:
+                near = min(small, key=lambda q: math.hypot(q[0] - x, q[1] - y))
+                along_x = abs(near[0] - x) > abs(near[1] - y)  # housing lying along x: a vertical key's stabilizer
+                want.append((fp["ref"], (fp["xy"][0], y) if along_x else (x, fp["xy"][1]),
+                             (12.3, 6.65) if along_x else (6.65, 12.3)))
+    bad = 0
+    for ref, (x, y), (w, h) in want:
+        if not any(a <= x - w / 2 and x + w / 2 <= c and b <= y - h / 2 and y + h / 2 <= d for a, b, c, d in fr4):
+            report("FAIL", "K", "FR4 plate: no opening for %s at %.2f,%.2f" % (ref, x, y))
+            bad += 1
+        body = Pos(x, y, G.PLATE_TOP - 10) * extrude(RectangleRounded(w, h, SWITCH_BODY[1]), 20)
+        v = sum(volume(p & body) for p in printed.values())
+        if v > 1e-3:
+            report("FAIL", "K", "printed plate: %s at %.2f,%.2f does not go through (%.2f mm3 in the way)" % (ref, x, y, v))
+            bad += 1
+    if not bad:
+        report("PASS", "K", "FR4 and printed plate: an opening on each of the %d switches and stabilizer housings of the PCB"
+               % len(want))
+    # thickness where the switches clip in (both sides of the opening, across the clips) and at every screw
+    clips = {}
+    for ref, (x, y), (w, h) in want:
+        if w == h:
+            clips[ref] = [plate_thickness(printed.values(), x + dx, y + dy)
+                          for dx, dy in ((0, 7.25), (0, -7.25), (7.25, 0), (-7.25, 0))]
+    lo, hi = min(map(min, clips.values())), max(map(max, clips.values()))
+    report("PASS" if CLIP_T[0] <= lo and hi <= CLIP_T[1] else "FAIL", "K",
+           "printed plate: %.2f-%.2f mm thick around the switches (clips want %.1f-%.1f)" % (lo, hi, *CLIP_T))
+    screws = [(x, y, 1.6) for *_, (x, y) in mount.ears()] + [(x, y, 2.6) for x, y in G.PORTS.get("bolts", [])]
+    t = [plate_thickness(printed.values(), x + d, y) for x, y, d in screws]
+    report("PASS" if all(abs(v - PLATE_T) < 0.05 for v in t) else "FAIL", "K",
+           "printed plate: %.2f-%.2f mm thick at its %d screws, like the FR4 one" % (min(t), max(t), len(t)))
+    gap = min(p.bounding_box().min.Z for p in printed.values()) - G.PCB_TOP
+    report("PASS" if gap >= PLATE_TO_PCB else "FAIL", "K", "printed plate: ribs %.2f mm above the PCB" % gap)
+    both = volume(printed["left"] & printed["right"])
+    seam = printed["left"].distance_to(printed["right"])
+    report("PASS" if both < 1e-3 and PLATE_SEAM[0] <= seam <= PLATE_SEAM[1] else "FAIL", "K",
+           "printed plate: %.2f mm between the two pieces along their stepped seam" % seam)
+    # in place, and all the way in: into the bottom body from above, under the top frame from below
+    bad = 0
+    for side, piece in printed.items():
+        for kinds, sign in ((("bottom",), 1), (("top",), -1)):
+            for lift in (0, 0.5, 1, 2, 4, 8, 16, 32):
+                for hit, v in pieces.collide(G.SLAB * Pos(0, 0, sign * lift) * piece, kinds).items():
+                    report("FAIL", "K", "printed plate, %s piece, %g mm %s its place: hits %s (%.2f mm3)"
+                           % (side, lift, "above" if sign > 0 else "below", hit, v))
+                    bad += 1
+    if not bad:
+        report("PASS", "K", "printed plate: both pieces go into the case like the FR4 plate and touch nothing else")
+
+
 def sample_surface(mesh, density):
     """Random points on the mesh, one per `density` mm2, with their triangle index."""
     rng = np.random.default_rng(1)
@@ -613,6 +707,7 @@ def main():
     check_assembly(pieces)
     check_ports(pieces)
     check_screws(pieces)
+    check_plates(pieces)
     check_walls(pieces)
     check_printing(pieces)
     order = {"FAIL": 0, "WARN": 1, "PASS": 2}

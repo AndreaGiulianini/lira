@@ -40,18 +40,18 @@ keymap of `keyboard.toml` (RMK resets its storage when the build hash changes).
 
 ### Lira: the sound card's power (`src/sound_card.rs`)
 
-The RP2040 switches the sound card: GPIO12 turns on its 5 V (the TPS22919 load switch, soft start), GPIO13 the
-headphone amplifier (its EN, through 100 kΩ); both have pull-downs on the board, so the sound card stays off while the
-RP2040 starts and in the boot ROM. GPIO29 (ADC3) reads VBUS through 22 kΩ / 27 kΩ. From RMK's USB state:
+The RP2040 switches the sound card: GPIO0 turns on its 5 V (the TPS22919 load switch, soft start), GPIO1 the headphone
+amplifier (its EN, through 22 kΩ); both have pull-downs on the board, so the sound card stays off while the RP2040
+starts and in the boot ROM. GPIO29 (ADC3) reads VBUS through 22 kΩ / 27 kΩ. From RMK's USB state:
 
 - the sound card goes on once the host has configured the keyboard and stays on while the host is asleep (USB
   suspend): switching the codec off would disconnect it from the hub, and the host would see it leave or be woken;
-- the amplifier goes on 200 ms later, off in USB suspend (2.1 mA less), and off at once when VBUS starts to fall, the
+- the amplifier goes on 200 ms later, off in USB suspend (4 mA less), and off at once when VBUS starts to fall, the
   cable being pulled: VBUS is read every 50 µs while the amplifier is on, and a reading under 4.3 V or 0.35 V under its
   recent average turns it off before the codec's supply goes (no click in the headphones).
 
 `main.rs` registers it with RMK (`#[register_processor(event)]`); `../gen_firmware.py` checks that the pins in
-`main.rs` are the board's (`pcb/circuit.py`).
+`main.rs` and the divider in `sound_card.rs` are the board's (`pcb/circuit.py`).
 
 ### Lira: the RMK patch and the async matrix
 

@@ -7,8 +7,10 @@ the board, set by gen_pcb.py) with Y up, exactly like the gerbers exported with 
 
 Rotations and positions are given the way JLCPCB reads them, which is not KiCad's:
   * JLCPCB places each part with its own (LCSC / EasyEDA) footprint. Where that footprint is drawn turned from
-    KiCad's, DELTA gives the angle that turns the LCSC footprint into the KiCad one (measured by fitting the pads of
-    the two footprints, cross-checked with the community rotation tables of the KiCad JLCPCB plugins).
+    KiCad's, DELTA gives the angle that turns the LCSC footprint into the KiCad one, measured by fitting the pads of
+    the two footprints, for every part on this board that has an orientation. The community rotation tables of the KiCad
+    JLCPCB plugins go by the footprint's name and are not always right for a given part: they turn a tantalum capacitor
+    by 180 degrees, but the footprint of the one used here has its "+" on the same side as KiCad's.
   * A bottom-side part is seen from below, without KiCad's mirroring: JLCPCB's angle is 180 - KiCad's + DELTA (the
     convention of KiKit's and Bouni's JLCPCB exports and of KiBot's "mirror_bottom").
   * Where the LCSC footprint's origin is not KiCad's (connectors), ORIGIN gives the LCSC origin in the KiCad library
@@ -31,19 +33,17 @@ import pcbnew
 DELTA = {
     "C97521": 270,  # W25Q128JV, SOIC-8 208 mil
     "C51118": 270,  # AP2112K, SOT-23-5
-    "C424093": 270,  # MCP73831, SOT-23-5
     "C7519": 270,  # USBLC6-2SC6, SOT-23-6
     "C5373042": 270,  # CH334P, QFN-16
-    "C371347": 270,  # CM108B, LQFP-48
-    "C10487": 180,  # SI2301, SOT-23
+    "C371351": 270,  # HS-100B, LQFP-48
+    "C33233": 270,  # PAM8908, U-QFN3030-16
     "C2149796": 180,  # TPS22919, SC-70-6
     "C95562": 90,  # PJ-320D-4A headset jack
 }
 # KiCad footprint name -> origin of the LCSC footprint, in the KiCad library footprint's coordinates (mm)
 ORIGIN = {
-    "USB_C_Receptacle_HRO_TYPE-C-31-M-12": (0.0, -1.41),
+    "USB_C_Receptacle_HRO_TYPE-C-31-M-12": (0.0, -1.57),
     "Jack_3.5mm_KoreanHropartsElec_PJ-320D-4A_Horizontal": (0.85, 0.0),
-    "SW_SPDT_CK_JS102011SAQN": (0.0, -2.75),
 }
 
 

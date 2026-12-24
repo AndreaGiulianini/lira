@@ -4,8 +4,8 @@
     -> <build>/firmware/keyboard.toml + vial.json, copied into the RMK project firmware/rmk by `make firmware`
     LIRA_INTERFACE=<file> python3 firmware/gen_firmware.py      takes the pin map from another file (tests)
 
-The board is wired: an RP2040 on USB, no Bluetooth, no battery. The pin map (interface.json: matrix.rows,
-matrix.cols, matrix.status_led) uses the RMK / embassy-rp pin names PIN_0 ... PIN_29.
+The pin map (interface.json: matrix.rows, matrix.cols, matrix.status_led, matrix.sound; from pcb/circuit.py) uses the
+RMK / embassy-rp pin names PIN_0 ... PIN_29.
 The [layout] section comes from rmkit (converted from build/kle-via.json), so the firmware, Vial and the PCB
 all use the same matrix positions. The default keymap below follows the Agar mini legends; everything can be
 changed live from Vial.
@@ -147,24 +147,23 @@ connection_status_change.subs = 2
 ''' % (q(m["rows"]), q(m["cols"]), lay, layers, m["status_led"], esc.row, esc.col, ret.row, ret.col)
 
 
-# the sound card's pins, fixed on the board (pcb/circuit.py RP_FIXED) and used by name in rmk/src/main.rs
-FIXED_PINS = {"AUD_EN": "PIN_12", "AMP_ON": "PIN_13", "VBUS_SENSE": "PIN_29"}
-
-
-def check_fixed_pins():
+def check_sound_card():
+    """The sound card's part of the firmware is written by hand (rmk/src): its pins and its VBUS divider must be the
+    board's."""
     sys.path.insert(0, str(ROOT / "pcb"))
     import circuit
-    main_rs = (HERE / "rmk/src/main.rs").read_text()
-    for net, pin in FIXED_PINS.items():
-        pad = next(p for p, n in circuit.RP_FIXED.items() if n == net)
-        assert circuit.rp_pin(pad) == pin, "%s is on %s on the board" % (net, circuit.rp_pin(pad))
-        assert "p.%s" % pin in main_rs, "rmk/src/main.rs does not use %s for %s" % (pin, net)
     m = IFACE["matrix"]
-    assert not set(m["rows"] + m["cols"] + [m["status_led"]]) & set(FIXED_PINS.values()), "a matrix line on a sound pin"
+    pins = [m["sound"][k] for k in ("enable", "amplifier", "vbus_sense")]  # the order of SoundCard::new
+    used = re.findall(r"\bp\.(PIN_\d+)", (HERE / "rmk/src/main.rs").read_text())
+    assert used == pins, "rmk/src/main.rs gives the sound card %s, the board has it on %s" % (used, pins)
+    assert not set(m["rows"] + m["cols"] + [m["status_led"]]) & set(pins), "a matrix line on a sound pin"
+    ohm = {p.ref: int(p.value.rstrip("k")) for p in circuit.electronics() if p.ref in ("R8", "R9")}
+    ratio = "3300 * %d / (4095 * %d)" % (ohm["R8"] + ohm["R9"], ohm["R9"])
+    assert ratio in (HERE / "rmk/src/sound_card.rs").read_text(), "sound_card.rs: vbus_mv is not raw * %s" % ratio
 
 
 def main():
-    check_fixed_pins()
+    check_sound_card()
     toml = keyboard_toml()
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "keyboard.toml").write_text(toml)

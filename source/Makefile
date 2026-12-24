@@ -5,17 +5,13 @@
 KICAD ?= $(HOME)/Applications/KiCad/KiCad.app/Contents
 KPY   := $(KICAD)/Frameworks/Python.framework/Versions/3.9/bin/python3
 KCLI  := $(KICAD)/MacOS/kicad-cli
-JAVA  ?= /opt/homebrew/opt/openjdk/bin/java
-FREEROUTING := tools/freerouting-2.4.1.jar
-FREEROUTING_URL := https://github.com/freerouting/freerouting/releases/download/v2.4.1/freerouting-2.4.1.jar
-FREEROUTING_SHA := 251101c3eeac22d7e7dfcf6796603279e5d1000283eb82d8f093780f7afc6aa9
 BLENDER ?= /Applications/Blender.app/Contents/MacOS/Blender
 RENDER_SAMPLES ?= 128
 RENDER_SCALE ?= 100
 PY    := .venv/bin/python
 # Fixed build timestamp (NEUTRAL_DATE 00:00:00) so a rebuild from the same sources is byte-identical;
 # see sanitize.py.
-NEUTRAL_DATE ?= 2026-10-15
+NEUTRAL_DATE ?= 2026-12-24
 # every recipe runs with pipefail, so a script that fails behind `| grep` still stops make (set in SHELL: the make 3.81
 # that comes with macOS ignores .SHELLFLAGS)
 SHELL := /bin/bash -o pipefail
@@ -36,34 +32,26 @@ layout:
 	python3 layout.py
 	./render.sh $(B)/layout.svg $(B)/layout.png 820 320
 
-# placement + nets (unrouted) and the Specctra file for the autorouter
-$(PCB)-placed.kicad_pcb: layout.py paths.py mount.py pcb/gen_pcb.py pcb/electronics.py pcb/circuit.py
+# placement, nets and tracks
+$(PCB)-routed.kicad_pcb: layout.py paths.py $(addprefix pcb/,gen_pcb.py electronics.py circuit.py copper.py route_keys.py \
+		route_usb.py route_mcu.py route_audio.py)
 	$(KPY) pcb/gen_pcb.py $(QUIET)
-	mv $(PCB).kicad_pcb $(PCB)-placed.kicad_pcb
 
-# written by gen_pcb.py along with the placed board: the pin map and ports (schematic, firmware, plate, case) and the
-# Specctra file
-$(B)/pcb/interface.json $(PCB).dsn: $(PCB)-placed.kicad_pcb ;
+# written by gen_pcb.py along with the routed board: the pin map and ports (firmware, plate, case)
+$(B)/pcb/interface.json: $(PCB)-routed.kicad_pcb ;
 
-# Freerouting (61 MB) is not in git: downloaded once and checked against its SHA-256
-$(FREEROUTING):
-	curl -sSL -o $@.part $(FREEROUTING_URL)
-	echo "$(FREEROUTING_SHA)  $@.part" | shasum -a 256 -c - && mv $@.part $@
+# ground pours, stitching vias, teardrops -> final board
+$(PCB).kicad_pcb: $(PCB)-routed.kicad_pcb pcb/finish_pcb.py
+	$(KPY) pcb/finish_pcb.py $(PCB)-routed.kicad_pcb $(PCB).kicad_pcb $(QUIET)
 
-$(PCB).ses: $(PCB)-placed.kicad_pcb pcb/route.py | $(FREEROUTING)
-	JAVA=$(JAVA) python3 pcb/route.py $(PCB).dsn $(PCB).ses
-
-# import the routes, pour ground, refill zones -> final board
-$(PCB).kicad_pcb: $(PCB).ses pcb/finish_pcb.py pcb/repair.py
-	$(KPY) pcb/finish_pcb.py $(PCB)-placed.kicad_pcb $(PCB).ses $(PCB).kicad_pcb $(QUIET)
-
+# KiCad's design rule check: no errors and no warnings
 pcb: $(PCB).kicad_pcb
-	$(KCLI) pcb drc --severity-error --exit-code-violations -o $(B)/pcb/drc.rpt $(PCB).kicad_pcb || \
+	$(KCLI) pcb drc --severity-all --exit-code-violations -o $(B)/pcb/drc.rpt $(PCB).kicad_pcb || \
 		(grep -E "^\[|violations|unconnected" $(B)/pcb/drc.rpt | head -40; exit 1)
 	@grep -E "violations|unconnected" $(B)/pcb/drc.rpt
 
-# schematic from pcb/circuit.py + the pin map of the placed PCB; then KiCad's ERC, netlist, SVG and PDF
-schematic: $(B)/pcb/interface.json
+# schematic from pcb/circuit.py; then KiCad's ERC, netlist, SVG and PDF
+schematic:
 	$(KPY) pcb/gen_schematic.py $(QUIET)
 	cd $(B)/sch && $(KCLI) sch export netlist --format kicadsexpr -o netlist.net lira.kicad_sch 2>&1 | { grep -v Fontconfig || true; }
 	cd $(B)/sch && ($(KCLI) sch erc --severity-all --format report -o erc.rpt lira.kicad_sch 2>&1 | { grep -v Fontconfig || true; })
@@ -108,6 +96,8 @@ case: $(PCB).kicad_pcb plate
 
 # RMK firmware: keyboard.toml + vial.json from layout.py and the PCB pin map, then the .uf2 to drag onto the board
 CARGO_PATH := PATH=$(HOME)/.cargo/bin:/opt/homebrew/opt/rustup/bin:/opt/homebrew/bin:$$PATH
+# the source paths in the firmware's panic messages, without the folders of the computer that builds it
+NO_LOCAL_PATHS := CARGO_TARGET_THUMBV6M_NONE_EABI_RUSTFLAGS="--remap-path-prefix=$(HOME)=home --remap-path-prefix=$(CURDIR)=source"
 # (keyboard.toml and vial.json from build/firmware/ are copied into the RMK project before building)
 firmware: layout $(B)/pcb/interface.json
 	python3 firmware/gen_firmware.py
@@ -115,7 +105,7 @@ firmware: layout $(B)/pcb/interface.json
 	test -d firmware/rmk || $(CARGO_PATH) rmkit create --keyboard-toml-path $(B)/firmware/keyboard.toml \
 		--vial-json-path $(B)/firmware/vial.json --target-dir firmware/rmk
 	cp $(B)/firmware/keyboard.toml $(B)/firmware/vial.json firmware/rmk/
-	cd firmware/rmk && $(CARGO_PATH) cargo make uf2 --release
+	cd firmware/rmk && $(CARGO_PATH) $(NO_LOCAL_PATHS) cargo make uf2 --release
 	cp firmware/rmk/lira.uf2 $(B)/firmware/lira.uf2
 
 # pictures of the assembled keyboard and of the bare PCB, rendered with Blender Cycles (case/render.py); the PCB and

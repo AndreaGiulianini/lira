@@ -26,7 +26,10 @@ OUT = BUILD / "review"
 PCB = BUILD / "pcb/lira.kicad_pcb"
 LIB = "KICAD6_3RD_PARTY=%s" % (ROOT / "lib")
 BG = "#0b1520"  # dark background for the copper layers (KiCad's colours: red top copper, blue bottom copper)
-SCH_ZOOM = (0.035, 0.135, 0.985, 0.495)  # schematic: USB, hub, regulator, crystal, flash, RP2040, audio
+# close-ups of the schematic, as fractions of the sheet: USB, hub, regulator, crystal, flash, RP2040 and codec above the
+# key matrix; the sound card's switch, the amplifier and the jack below it
+SCH_ZOOMS = (("01b-schematic-usb-rp2040-codec.png", (0.03, 0.05, 0.98, 0.486)),
+             ("01c-schematic-amplifier-jack.png", (0.03, 0.69, 0.98, 0.905)))
 STRIP_REFS = re.compile(r"^(U\d|J\d|Y\d|L\d|SW10\d|D10\d|C\d+|R\d+|JP\d|TP)")
 
 
@@ -84,7 +87,7 @@ def strip_crop(parts, mirror):
     bx0, by0, bx1, by1 = parts["board"][0]["outer"]  # slab frame: x right, y back
     boxes = [fp["courtyard"] or fp["fab"] for fp in parts["footprints"] if STRIP_REFS.match(fp["ref"])]
     boxes = [b for b in boxes if b]
-    x0, x1 = min(b[0] for b in boxes) - 6, max(b[2] for b in boxes) + 6
+    x0, x1 = min(b[0] for b in boxes) - 6, max(b[2] for b in boxes) + 14  # with the labels beside the LED and the jack
     y0, y1 = min(b[1] for b in boxes) - 4, max(b[3] for b in boxes) + 3
     fx0, fx1 = (x0 - bx0) / (bx1 - bx0), (x1 - bx0) / (bx1 - bx0)
     if mirror:
@@ -109,7 +112,8 @@ def main():
     # 1 schematic: KiCad's SVG on white (the PDF is copied as well)
     sch = sorted((BUILD / "sch/svg").glob("*.svg"))[0].read_text()
     show_svg(sch, OUT / "01-schematic.png", 4800, "#ffffff")
-    show_svg(sch, OUT / "01b-schematic-power-usb-module.png", 5200, "#ffffff", SCH_ZOOM)
+    for name, crop in SCH_ZOOMS:
+        show_svg(sch, OUT / name, 5200, "#ffffff", crop)
     shutil.copy(BUILD / "sch/lira-schematic.pdf", OUT / "01-schematic.pdf")
     # 2-5 copper layers: one per image, with silkscreen, edge and holes
     top = board_svg("F.Cu,F.Silkscreen,Edge.Cuts", False)

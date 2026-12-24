@@ -1,13 +1,16 @@
-"""Generates the keyboard PCB (placement, nets, outline, mounting holes) from layout.py.
+"""Generates the keyboard PCB: placement, nets, outline, mounting holes and every track.
 
 Run with KiCad's own Python (it ships the pcbnew module):
     make pcb            (see Makefile)
-Output: build/pcb/lira.kicad_pcb (unrouted) + lira.dsn for Freerouting.
+Output: build/pcb/lira-routed.kicad_pcb (finish_pcb.py then pours the ground) and interface.json, the positions and the pin
+map that the case and the firmware need.
 
 Conventions: KiCad coordinates in mm, y grows towards the user (front). The key area starts at (KX, KY);
 the electronics strip is behind it (smaller y). Switches sit on top, every SMD part on the bottom
-(single-sided assembly at JLCPCB).
+(single-sided assembly at JLCPCB). Every track is designed, as coordinates in the route_*.py files.
 """
+import json
+import math
 import sys
 from pathlib import Path
 
@@ -19,8 +22,10 @@ import pcbnew  # noqa: E402
 
 import circuit  # noqa: E402
 import layout as L  # noqa: E402
+from copper import mm, pt  # noqa: E402
+from electronics import BACK, STRIP_DEPTH, add_electronics, route_electronics  # noqa: E402
 from paths import BUILD  # noqa: E402
-from electronics import add_electronics, STRIP_DEPTH  # noqa: E402
+from route_keys import route_matrix  # noqa: E402
 
 U = L.U
 KICAD_FP = next(p for p in Path(pcbnew.__file__).resolve().parents if p.name == "Contents") \
@@ -29,20 +34,13 @@ LIB = ROOT / "lib"
 
 MARGIN = 0.6  # PCB edge beyond the key area (left and right)
 FRONT_MARGIN = 2.0  # front: the big stabilizer holes of the bottom row reach 10.2 mm below the key centre
-KX, KY = 10.0, 10.0 + STRIP_DEPTH  # top-left corner of the key area
+KX, KY = 10.0, BACK + STRIP_DEPTH  # top-left corner of the key area
 BOARD_L, BOARD_T = KX - MARGIN, KY - STRIP_DEPTH
 BOARD_R, BOARD_B = KX + L.WIDTH * U + MARGIN, KY + L.HEIGHT * U + FRONT_MARGIN
 CORNER_R = 1.0
 
 DIODE_OFFSET = (0.0, 5.0)  # diode position relative to the switch center (bottom side)
-
-
-def mm(v):
-    return pcbnew.FromMM(v)
-
-
-def pt(x, y):
-    return pcbnew.VECTOR2I(mm(x), mm(y))
+LEGEND_OFFSET = 3.4  # the key's name and (row, column) on the top silkscreen, in front of the switch's centre hole
 
 
 def lib_path(lib):
@@ -99,7 +97,6 @@ class Board:
 
     def edge_arc(self, cx, cy, r, start_deg):
         """Quarter arc of radius r around (cx, cy) from start_deg, 90 degrees clockwise on screen."""
-        import math
         a0, a1 = math.radians(start_deg), math.radians(start_deg + 45)
         a2 = math.radians(start_deg + 90)
         s = pcbnew.PCB_SHAPE(self.b)
@@ -126,6 +123,16 @@ def key_center(k):
     return KX + k.cx * U, KY + k.cy * U
 
 
+def legend(fp, text, x, y):
+    """The field "Key", printed on the top side: which switch goes where, and its place in the matrix."""
+    fp.SetField("Key", text)
+    f = fp.GetField("Key")
+    f.SetLayer(pcbnew.F_SilkS)
+    f.SetTextSize(pcbnew.VECTOR2I(mm(1.0), mm(1.0)))
+    f.SetTextThickness(mm(0.16))
+    f.SetPosition(pt(x, y))
+
+
 def add_keys(B):
     """Switches, diodes and stabilizers; their nets come from circuit.matrix()."""
     parts = {p.ref: p for p in circuit.matrix(L.KEYS)}
@@ -136,7 +143,7 @@ def add_keys(B):
         lib, name = part.footprint.split(":")
         fp = B.place(lib, name, part.ref, x, y, value=part.value, nets=part.nets, lcsc=part.lcsc)
         dx, dy = DIODE_OFFSET
-        fp.SetField("Key", "%s %s" % (k.label, part.note))
+        legend(fp, "%s %s" % (k.label.replace("⌘", "cmd").replace("−", "-"), part.note), x, y + LEGEND_OFFSET)
         d = parts["D%d" % i]
         lib, name = d.footprint.split(":")
         B.place(lib, name, d.ref, x + dx, y + dy, rot=0, bottom=True, value=d.value, nets=d.nets, lcsc=d.lcsc)
@@ -176,8 +183,9 @@ def courtyards(B, layer):
 
 
 # Mounting holes (M2, tray mount). Positions in keyboard units relative to the key area, chosen in free spots:
-# the numpad gap, the empty bottom corners, between the two spacebars and between keys on row boundaries. Each wished spot is moved to the nearest place with room
-# (add_mounting); check_mounting() verifies the clearance for a ⌀5 mm standoff + ⌀4 mm screw head.
+# the numpad gap, the empty bottom corners, between the two spacebars and between keys on row boundaries. Each wished
+# spot is moved to the nearest place with room (add_mounting); check_mounting() verifies the clearance for a ⌀5 mm
+# standoff + ⌀4 mm screw head.
 CORNERS = [(L.MX + L.BLOCKER / 2, 3.5), (L.MX + L.MAIN_W - L.BLOCKER / 2, 3.5)]
 MOUNT_U = [
     (L.NUMPAD_W + L.GAP / 2, 1.0), (L.NUMPAD_W + L.GAP / 2, 3.0),  # numpad gap
@@ -246,8 +254,39 @@ def check_mounting(B, holes):
     return bad
 
 
+# Fiducials for the assembly machine, on the side it populates: bare copper dots far apart and off any straight line
+FIDUCIALS = ((16.0, 16.0), (337.4, 16.0), (47.0, 104.0))
+
+
+def add_fiducials(B):
+    for i, (x, y) in enumerate(FIDUCIALS, start=1):
+        B.place("Fiducial", "Fiducial_1mm_Mask2mm", "FID%d" % i, x, y, bottom=True, value="fiducial", in_bom=False)
+
+
 def add_outline(B):
     B.rounded_rect(BOARD_L, BOARD_T, BOARD_R, BOARD_B, CORNER_R)
+
+
+def keep_clear(B, holes):
+    """Rule areas around the mounting holes: no track or via under a standoff (bottom) or a screw head (top); the DRC
+    enforces them. The ground pour may stay: it is the only net there."""
+    for x, y in holes:
+        for layer, r in ((pcbnew.B_Cu, STANDOFF_R), (pcbnew.F_Cu, HEAD_R)):
+            z = pcbnew.ZONE(B.b)
+            z.SetIsRuleArea(True)
+            z.SetZoneName("standoff" if layer == pcbnew.B_Cu else "screw head")
+            z.SetDoNotAllowTracks(True)
+            z.SetDoNotAllowVias(True)
+            z.SetDoNotAllowPads(False)
+            z.SetDoNotAllowZoneFills(False)
+            z.SetDoNotAllowFootprints(False)
+            z.SetLayer(layer)
+            o = z.Outline()
+            o.NewOutline()
+            for i in range(32):
+                a = math.pi * i / 16
+                o.Append(mm(x + r * math.cos(a)), mm(y + r * math.sin(a)))
+            B.b.Add(z)
 
 
 def setup_rules(B):
@@ -257,13 +296,6 @@ def setup_rules(B):
     ds.m_MinClearance = mm(0.15)
     ds.m_ViasMinSize = mm(0.6)
     ds.m_MinThroughDrill = mm(0.3)
-    nc = ds.m_NetSettings.GetDefaultNetclass()
-    nc.SetTrackWidth(mm(0.3))  # 0.3 mm signals: a keyboard PCB flexes, and hot-swapping pulls on the socket pads
-    # routing clearance (exported to Freerouting) a little above the 0.15 mm the DRC enforces (patch_project), so
-    # the autorouter's rounding never lands a track just under the limit
-    nc.SetClearance(mm(0.18))
-    nc.SetViaDiameter(mm(0.6))
-    nc.SetViaDrill(mm(0.3))
     # gerbers, drill and CPL files use the bottom-left board corner as origin (all coordinates positive)
     ds.SetAuxOrigin(pt(BOARD_L, BOARD_B))
 
@@ -275,7 +307,6 @@ def to_slab(x, y):
 
 def write_interface(path, holes, ports):
     """Everything the case and firmware generators need to know about the PCB (positions in slab frame)."""
-    import json
     l, f = to_slab(BOARD_L, BOARD_B)
     r, b = to_slab(BOARD_R, BOARD_T)
     data = {
@@ -285,7 +316,7 @@ def write_interface(path, holes, ports):
         "ports": {},
     }
     for name, v in ports.items():
-        if name in ("matrix", "gpio"):
+        if name == "matrix":
             data[name] = v
         elif name == "bolts":
             data["ports"]["bolts"] = [to_slab(x, y) for x, y in v]
@@ -297,44 +328,14 @@ def write_interface(path, holes, ports):
     path.write_text(json.dumps(data, indent=1))
 
 
-POWER_NETS = ("GND", "VBUS", "AUD_5V")  # USB 5 V, sound card 5 V
-# Every net on the RP2040's 0.4 mm-pitch pads (0.2 mm wide, 0.2 mm apart): 0.2 mm tracks, the widest that leave such a
-# pad with the routing clearance to its neighbours. The matrix lines start there too; the 3.3 V rail feeds only the
-# RP2040, its flash and the LED (tens of mA). Patterns: KiCad wildcards.
+# Net classes, for whoever opens the board in KiCad (the generated tracks have their own widths): supplies, and the nets
+# that start at the RP2040's 0.4 mm-pitch pads. Patterns: KiCad wildcards.
+POWER_NETS = ("GND", "VBUS", "AUD_5V", "AMP_5V")
 FINE_NETS = ("3V3", "1V1", "XIN", "XOUT", "SWCLK", "SWDIO", "RESET", "RP_DP", "RP_DN", "QSPI_*", "ROW*", "COL*",
-             "LED_RED")
+             "LED_RED", "VBUS_SENSE", "AUD_EN", "AMP_ON")
 
-
-def setup_netclasses(B):
-    """Power nets get 0.4 mm tracks (the sound card and the hub draw ~0.15 A from VBUS); the RP2040's nets 0.2 mm."""
-    ns = B.b.GetDesignSettings().m_NetSettings
-    nc = pcbnew.NETCLASS("Power")
-    nc.SetTrackWidth(mm(0.4))
-    nc.SetClearance(mm(0.18))
-    nc.SetViaDiameter(mm(0.7))
-    nc.SetViaDrill(mm(0.35))
-    ns.SetNetclass("Power", nc)
-    fine = pcbnew.NETCLASS("Fine")
-    fine.SetTrackWidth(mm(0.2))
-    fine.SetClearance(mm(0.18))
-    fine.SetViaDiameter(mm(0.6))
-    fine.SetViaDrill(mm(0.3))
-    ns.SetNetclass("Fine", fine)
-    for n in POWER_NETS:
-        ns.SetNetclassPatternAssignment(n, "Power")
-    for n in FINE_NETS:
-        ns.SetNetclassPatternAssignment(n, "Fine")
-    B.b.SynchronizeNetsAndNetClasses(True)
-
-
-# Design rules on top of the netclasses (JLCPCB standard 2-layer process allows 0.127 mm track/space).
+# Design rules on top of the project's (JLCPCB's standard 2-layer process allows 0.127 mm track and gap).
 DRC_RULES = """(version 1)
-(rule "signal tracks may neck down"
-  (condition "A.Type == 'Track'")
-  (constraint track_width (min 0.15mm)))
-(rule "fine-pitch pads (QFN)"
-  (condition "A.Type == 'Pad' && B.Type == 'Pad'")
-  (constraint clearance (min 0.15mm)))
 (rule "edge-mounted parts (USB-C)"
   (condition "A.Parent.Reference == 'J1'")
   (constraint edge_clearance (min 0mm)))
@@ -342,16 +343,16 @@ DRC_RULES = """(version 1)
 
 
 def patch_project(pro):
-    """pcbnew.SaveBoard keeps KiCad's default net classes in the .kicad_pro; write ours so DRC sees them."""
-    import json
+    """pcbnew.SaveBoard keeps KiCad's default net classes and limits in the .kicad_pro; write ours so the DRC sees them."""
     d = json.loads(pro.read_text())
     rules = d["board"]["design_settings"]["rules"]
-    rules.update(min_track_width=0.15, min_clearance=0.15, min_hole_clearance=0.2, min_copper_edge_clearance=0.3)
+    rules.update(min_track_width=0.2, min_clearance=0.15, min_hole_clearance=0.2, min_copper_edge_clearance=0.3,
+                 min_resolved_spokes=1)  # one thermal spoke is enough: every ground pad has a track and a via as well
     ns = d["net_settings"]
-    # DRC limit 0.15 mm (fine-pitch QFN pads are 0.175 apart); signals are routed at 0.3 mm
-    default = dict(ns["classes"][0], track_width=0.3, clearance=0.15, via_diameter=0.6, via_drill=0.3)
-    power = dict(default, name="Power", track_width=0.4, clearance=0.15, via_diameter=0.7, via_drill=0.35, priority=0)
-    fine = dict(default, name="Fine", track_width=0.2, clearance=0.15, via_diameter=0.6, via_drill=0.3, priority=1)
+    # the DRC's limit is 0.15 mm (the RP2040's pads are 0.2 mm apart, the codec's 0.2)
+    default = dict(ns["classes"][0], track_width=0.25, clearance=0.15, via_diameter=0.6, via_drill=0.3)
+    power = dict(default, name="Power", track_width=0.5, via_diameter=0.7, via_drill=0.35, priority=0)
+    fine = dict(default, name="Fine", track_width=0.2, priority=1)
     ns["classes"] = [default, power, fine]
     ns["netclass_patterns"] = [{"netclass": "Power", "pattern": n} for n in POWER_NETS] + \
         [{"netclass": "Fine", "pattern": n} for n in FINE_NETS]
@@ -360,30 +361,30 @@ def patch_project(pro):
 
 def build(out_dir):
     out_dir.mkdir(parents=True, exist_ok=True)
-    pcb = out_dir / "lira.kicad_pcb"
-    (out_dir / "lira.kicad_dru").write_text(DRC_RULES)
+    pcb = out_dir / "lira-routed.kicad_pcb"
     for ext in (".kicad_pro", ".kicad_prl"):  # NewBoard would load the previous run's project (and its rules): the
         pcb.with_suffix(ext).unlink(missing_ok=True)  # same sources must give the same board whatever is in build/
+    pcb.with_suffix(".kicad_dru").write_text(DRC_RULES)
     B = Board(pcb)
     setup_rules(B)
     add_outline(B)
     add_keys(B)
-    ports = add_electronics(B, BOARD_L, BOARD_T, BOARD_R, KY) or {}
+    ports = add_electronics(B)
     holes = add_mounting(B)
-    setup_netclasses(B)
-    bad = check_mounting(B, holes)
-    for h, why in bad:
-        print("MOUNT HOLE CONFLICT at %.1f,%.1f: %s" % (h[0], h[1], why))
-    edge = check_holes_inside(B)
-    for why in edge:
-        print("EDGE:", why)
-    if bad or edge:
-        raise SystemExit(1)
+    for h, why in check_mounting(B, holes):
+        raise SystemExit("mounting hole at %.1f, %.1f: %s" % (h[0], h[1], why))
+    for why in check_holes_inside(B):
+        raise SystemExit(why)
+    keep_clear(B, holes)
+    add_fiducials(B)
+    placed = {fp.GetReference(): fp for fp in B.footprints}
+    keys = sorted(L.KEYS, key=lambda k: (k.row, k.col))  # the order of circuit.matrix()
+    route_matrix(B, {(k.row, k.col): key_center(k) for k in keys}, [(k.row, k.col) for k in keys])
+    route_electronics(B, placed)
     B.b.BuildConnectivity()
     pcbnew.SaveBoard(str(pcb), B.b)
     patch_project(pcb.with_suffix(".kicad_pro"))
-    pcbnew.ExportSpecctraDSN(B.b, str(out_dir / "lira.dsn"))
-    write_interface(out_dir / "interface.json", holes, ports)
+    write_interface(out_dir / "interface.json", holes, dict(ports, matrix=circuit.pin_map()))
     print("wrote %s: %d footprints, %d nets, board %.1f x %.1f mm" % (
         pcb.name, len(B.footprints), len(B.nets), BOARD_R - BOARD_L, BOARD_B - BOARD_T))
 

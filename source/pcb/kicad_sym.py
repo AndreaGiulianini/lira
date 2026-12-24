@@ -28,10 +28,8 @@ def parse(tokens):
     return stack[0]
 
 
-def symbol_text(lib, name):
-    """The raw `(symbol "name" ...)` block of a library symbol, balanced parentheses included."""
-    text = (SYMBOLS / (lib + ".kicad_sym")).read_text(encoding="utf-8")
-    i = text.index('(symbol "%s"' % name)
+def balanced(text, i):
+    """The s-expression that starts at text[i], up to its closing parenthesis."""
     depth = 0
     for j in range(i, len(text)):
         if text[j] == "(":
@@ -40,7 +38,13 @@ def symbol_text(lib, name):
             depth -= 1
             if depth == 0:
                 return text[i:j + 1]
-    raise ValueError(name)
+    raise ValueError(text[i:i + 40])
+
+
+def symbol_text(lib, name):
+    """The raw `(symbol "name" ...)` block of a library symbol, balanced parentheses included."""
+    text = (SYMBOLS / (lib + ".kicad_sym")).read_text(encoding="utf-8")
+    return balanced(text, text.index('(symbol "%s"' % name))
 
 
 def resolve_extends(lib, name, block):

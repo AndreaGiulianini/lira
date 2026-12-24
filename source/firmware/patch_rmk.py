@@ -1,13 +1,13 @@
-"""Builds firmware/rmk-patched/: RMK 0.9.0 with two changes this board needs (the RMK project uses it through
+"""Builds firmware/rmk-patched/: RMK 0.9.0 with the changes this board needs (the RMK project uses it through
 [patch.crates-io] in rmk/Cargo.toml; `make firmware` runs this first).
 
     python3 firmware/patch_rmk.py
 
 1. Matrix: after a column is driven low again, wait (up to 50 us) until every row reads low before the next column
    is driven. RMK reads a column 1 us after driving it and goes straight on to the next one; on the RP2040 a row is
-   held low only by the internal pull-down (50-80 kOhm, RP2040 datasheet) and the rows of this board are 400-480 mm
-   long (~45 pF), so a row lifted by a key takes 2.5-5 us to fall: without the wait, a held key could also show up in
-   the next column. (On the nRF52840 the timer tick is 30.5 us and the pull-down 13 kOhm, so there it cannot happen.)
+   held low only by the internal pull-down (50-80 kOhm, RP2040 datasheet) and the rows of this board are 360-420 mm
+   long (~45 pF with the diodes and the pin), so a row lifted by a key takes 2.5-5 us to fall: without the wait, a held
+   key could also show up in the next column.
 2. USB: ask for 100 mA instead of RMK's fixed 450 mA. The RP2040 with its flash and LED draws about 40 mA; the rest of
    the board (hub, sound card) declares its own power.
 3. Matrix (async_matrix, see rmk/Cargo.toml): after waking on a key, the same wait before the first column is driven.
