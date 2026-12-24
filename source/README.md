@@ -60,8 +60,8 @@ RENDER_SAMPLES=16` for a quick draft). A full set takes about 10 minutes on an M
 | `pcb/jlc_export.py` | Bill of materials (BOM) and placement file (CPL) for JLCPCB; the rotations come from fitting JLCPCB's own footprint of every part onto the board's pads |
 | `mount.py` | Top mount: the plate's ears and back tabs and where its screws go (used by the plate, the case and the fit check) |
 | `case/gen_case.py` | Parametric case (build123d), split into printable pieces; top mount: the plate is screwed to the top frame, the PCB hangs from the switches |
-| `case/gen_plate_print.py` | 3D-printable plate in two pieces (1.5 mm where the switches clip in, 4 mm ribs), same outline, ears and holes as the FR4 plate (`mount.py`) |
-| `case/check_fit.py` | Fit check: PCB, components, plate (FR4 and printed), keys, screws and ports against the printed pieces, assembly paths, thicknesses, print overhangs (report in `build/case/check-fit.txt`). A new part under the PCB needs its height in `HEIGHT_BELOW`, or the check fails |
+| `case/gen_plate_print.py` | 3D-printable plate in two pieces (1.5 mm where the switches clip in, 4 mm ribs, none around the stabilizers), same outline, ears and holes as the FR4 plate (`mount.py`) |
+| `case/check_fit.py` | Fit check: PCB, components, plate (FR4 and printed), stabilizers, keys, screws and ports against the printed pieces, assembly paths, thicknesses, print overhangs (report in `build/case/check-fit.txt`). A new part under the PCB needs its height in `HEIGHT_BELOW`, or the check fails |
 | `pcb/review_package.py` | Images for a human review (schematic on white, one copper layer per image, close-ups, straight-down 3D), copied with `reviews/review-request.md` (where and what to post) to `../production/review/` |
 | `pcb/export_parts.py` | Exports the component positions and outlines from KiCad, plus the plate cut-outs, for the fit check |
 | `case/render_parts.py` | Everything the renders need: PCB and plate as GLB from KiCad (placed by `kicad_origin` in `parts.json`), finer case meshes, Cherry-profile keycaps (KeyV2, per row and size), the MX switch split by material, the desk mat print, `scene.json` |

@@ -90,7 +90,8 @@ every build:
   (`consistency-check.txt`);
 - 50 datasheet tests, each naming the page it is based on, which also measure the copper of the finished board: how far
   every decoupling capacitor is from its pin, the length and the skew of the USB pairs (`datasheet-checks.txt`);
-- a mechanical fit check of the case and of both plates against the finished PCB (`fit-check.txt`).
+- a mechanical fit check of the case and of both plates against the finished PCB, its switches and its stabilizers
+  (`fit-check.txt`).
 
 These checks reduce the risk; they do not replace a prototype. The guide, §8, lists what to verify on the first
 board.

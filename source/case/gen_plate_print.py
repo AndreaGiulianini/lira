@@ -6,7 +6,8 @@ laser-cut plate (mount.py), so it fits the case the same way, but stiffened for 
   * 1.5 mm thick where the switches clip in (MX spec 1.5 +- 0.1 mm): under every key a pocket leaves the plate at
     1.5 mm and gives the switch clips room (15.55 mm square for a 1u key, the whole key for the stabilized ones);
   * between the keys the material goes down to 4 mm: a grid of ribs 3.5 mm wide along the key boundaries, which
-    ends 1 mm above the PCB. A 4 mm ribbed PLA plate bends about as much as the 1.6 mm FR4 one;
+    ends 1 mm above the PCB. A 4 mm ribbed PLA plate bends about as much as the 1.6 mm FR4 one. No ribs around the
+    stabilizers: their feet and wires lie on the PCB, higher than 1 mm;
   * the ears and back tabs stay 1.6 mm thick like the FR4 plate (same screws, the bolt bosses clamp the tabs the same);
   * two pieces for a 256 mm bed, split along key boundaries (a stepped line between the keys, through the middle of a
     rib) with SEAM_GAP between them, since prints come out a little oversize and the steps would jam: each piece has
@@ -32,7 +33,15 @@ CLIP_T = 1.5  # plate thickness where the switches clip in
 EAR_T = 1.6  # ears and back tabs: as thick as the FR4 plate
 RIB_T = 4.0  # total thickness at the ribs
 POCKET = 1.75  # pocket under a key: the key's size less this much on each side (1u: 15.55 mm, room for the clips)
-POCKET_STAB = 1.0  # ...less only this much across a stabilized key (the stabilizer wire swings there)
+POCKET_STAB = 1.0  # ...less only this much across a stabilized key
+# A PCB-mount stabilizer is larger than its openings: next to them each housing has a foot on the PCB, with the lip that
+# holds the wire, and the wire runs from one housing to the other. The FR4 plate passes more than 1 mm above them, a rib
+# would not: there the plate is as thin as the FR4 one. Distances from the switch axis (Cherry housings, as in the 3D
+# model of the footprint); on the PCB the wires are at the front, on the vertical key at the right.
+STAB_REACH = (11.0, 8.2)  # housing: how far it reaches towards the wire, and away from it
+STAB_HALF_W = 3.4  # housing: half its width
+STAB_WIRE = 8.8  # front of the wire
+STAB_ROOM, WIRE_ROOM = 0.7, 0.5  # room around the housings, room in front of the wire
 SEAM_AT = 11.0  # split near this x (key units from the left edge): the boundary between the two 3u spacebars
 SEAM_GAP = 0.2  # between the two pieces, all along the stepped seam
 OUT = BUILD / "case"
@@ -79,6 +88,24 @@ def prism(pts, z0, z1, grow=0.0):
     return Pos(0, 0, z0) * extrude(face, z1 - z0)
 
 
+def stabilizer_room():
+    """[(x0, x1, y0, y1)] that the ribs leave to the stabilizers: around the two housings of each, and along its wire."""
+    out = []
+    for k in L.KEYS:
+        if not k.stabilized:
+            continue
+        cx, cy, d = k.cx * U, KD - k.cy * U, mount.STAB_DX[3.0 if max(k.w, k.h) >= 3 else 2.0]
+        w = STAB_HALF_W + STAB_ROOM
+        # u along the key, v away from the wire
+        rects = [(s * d - w, s * d + w, -STAB_REACH[0] - STAB_ROOM, STAB_REACH[1] + STAB_ROOM) for s in (-1, 1)]
+        for u0, u1, v0, v1 in rects + [(-d, d, -STAB_WIRE - WIRE_ROOM, 0.0)]:
+            if k.h > k.w:  # vertical key: the wire on its right
+                out.append((cx - v1, cx - v0, cy + u0, cy + u1))
+            else:  # the front ears start at the edge of the plate and keep their own thickness
+                out.append((cx + u0, cx + u1, max(cy + v0, -mount.PLATE_FRONT), cy + v1))
+    return out
+
+
 def plate():
     top = G.PLATE_TOP
     bolts = [tuple(b) for b in G.PORTS.get("bolts", [])]
@@ -91,6 +118,9 @@ def plate():
         my = POCKET_STAB if k.stabilized and k.w > k.h else POCKET
         p -= Pos(cx, cy, top - RIB_T - 1) * Box(k.w * U - 2 * mx, k.h * U - 2 * my, RIB_T + 1 - CLIP_T,
                                                 align=(Align.CENTER, Align.CENTER, Align.MIN))
+    for x0, x1, y0, y1 in stabilizer_room():
+        p -= Pos((x0 + x1) / 2, (y0 + y1) / 2, top - RIB_T - 1) * Box(x1 - x0, y1 - y0, RIB_T + 1 - EAR_T,
+                                                                      align=(Align.CENTER, Align.CENTER, Align.MIN))
     for x, y, w, h in mount.openings():
         p -= Pos(x, y, top - RIB_T - 1) * extrude(RectangleRounded(w, h, mount.CUT_R), RIB_T + 2)
     holes = [(hx, hy, mount.SCREW_HOLE) for *_, (hx, hy) in mount.ears()]

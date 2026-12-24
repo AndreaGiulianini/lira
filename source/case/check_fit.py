@@ -16,8 +16,9 @@ heights (deck, plate, PCB), which are the design inputs. Part positions come fro
   S  screws: head seat, tip vs end of the hole, thread engaged in the insert, plastic around the inserts; top mount:
      the plate lies on the top frame, the bolt bosses clamp its back tabs, the backstops under the PCB
   K  the plate in its two versions, FR4 (or laser cut) and printed in two pieces: every opening sits on its switch or
-     stabilizer of the PCB; the printed one is as thick as the clips and the screws want, clears the PCB, and goes in
-     like the other
+     stabilizer of the PCB, and the stabilizers themselves (their 3D model, feet and wires included) go through; the
+     printed one is as thick as the clips and the screws want, its ribs clear the PCB and the stabilizers, and it goes
+     in like the other
   W  walls: local thickness of every piece (rays from the surface along the inward normal)
   O  printing: overhangs and bridges in the print orientation, bed size
 """
@@ -27,7 +28,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from build123d import (Align, Cylinder, Polyline, Pos, RectangleRounded, Rot, extrude, import_step, make_face,
+from build123d import (Align, Box, Cylinder, Polyline, Pos, RectangleRounded, Rot, extrude, import_step, make_face,
                        offset)
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
@@ -71,6 +72,8 @@ SWITCH_BODY = (13.95, 0.5)  # MX housing where it goes through the plate: a squa
 CLIP_T = (1.4, 1.6)  # plate thickness the switch clips hold on to (MX spec 1.5 +- 0.1)
 PLATE_TO_PCB = 0.8  # least gap between the ribs of the printed plate and the PCB
 PLATE_SEAM = (0.1, 0.4)  # gap between the two pieces of the printed plate: they step into each other
+STAB_GAP = 0.4  # least gap between the stabilizers (their feet and wires) and the ribs of the printed plate
+STAB_MODELS = HERE.parent / "lib/3dmodels/com_github_perigoso_keyswitch-kicad-library/3d-library.3dshapes"
 KEYCAP_REST, TRAVEL = 6.5, 4.0  # keycap skirt above the plate top at rest (low profile: worst case), MX travel
 KEYCAP_GAP = 0.95  # keycap = key unit - 0.95
 USB_PLUG = (13.0, 7.5, 30.0)  # USB-C overmold width x height x length (common 12.4 x 6.5, bulky cables 13 x 7.5)
@@ -523,6 +526,44 @@ def plate_thickness(plates, x, y):
     return sum(volume(p & probe) for p in plates) / (math.pi * 0.05 ** 2)
 
 
+def stabilizers():
+    """[(ref, solid)] in the slab frame: the PCB's stabilizers, from the 3D model of their footprint (Cherry, screw-in):
+    housings with the feet that stand on the PCB and the lip that holds the wire, stems, wire."""
+    out = []
+    for fp in PARTS["footprints"]:
+        if "Stabilizer" in fp["fp"]:
+            place = Pos(*fp["xy"], G.PCB_TOP) * Rot(0, 0, fp["rot"])
+            out += [(fp["ref"], place * s) for s in import_step(str(STAB_MODELS / (fp["fp"] + ".stp"))).solids()]
+    return out
+
+
+def check_stabilizers(printed, fr4):
+    """The stabilizers are larger than their openings: around them, on the PCB, are their feet and the wire that joins the
+    two housings. The FR4 plate passes well above; the ribs of the printed one must leave them room."""
+    low = (Align.CENTER, Align.CENTER, Align.MIN)
+    bad, gap, stabs = 0, 99.0, stabilizers()
+    for ref, s in stabs:
+        b = s.bounding_box()
+        c, w, h = b.center(), b.size.X + 4, b.size.Y + 4
+        at_plate = s & (Pos(c.X, c.Y, G.PLATE_BOT) * Box(w, h, PLATE_T, align=low))
+        for q in ([] if at_plate is None else [t.bounding_box() for t in at_plate.solids()]):
+            if not any(x0 <= q.min.X and q.max.X <= x1 and y0 <= q.min.Y and q.max.Y <= y1 for x0, y0, x1, y1 in fr4):
+                report("FAIL", "K", "FR4 plate: stabilizer %s does not go through at %.1f,%.1f" % (ref, c.X, c.Y))
+                bad += 1
+        for side, p in printed.items():
+            v = volume(p & s)
+            if v > 1e-3:
+                report("FAIL", "K", "printed plate, %s piece: %.2f mm3 of it where stabilizer %s is, at %.1f,%.1f"
+                       % (side, v, ref, c.X, c.Y))
+                bad += 1
+            ribs = p & (Pos(c.X, c.Y, G.PLATE_BOT - 10.05) * Box(w, h, 10, align=low))
+            for r in [] if ribs is None else ribs.solids():
+                gap = min(gap, r.distance_to(s))
+    if not bad:
+        report("PASS" if gap >= STAB_GAP else "FAIL", "K", "FR4 and printed plate: the %d stabilizers of the PCB go through, "
+               "feet and wires included; ribs %.2f mm from them" % (len({r for r, _ in stabs}), gap))
+
+
 def check_plates(pieces):
     x0, y0, x1, y1 = PARTS["plate"][0]["outer"]
     fr4 = PARTS["plate"][0]["holes"]
@@ -553,6 +594,7 @@ def check_plates(pieces):
     if not bad:
         report("PASS", "K", "FR4 and printed plate: an opening on each of the %d switches and stabilizer housings of the PCB"
                % len(want))
+    check_stabilizers(printed, fr4)
     # thickness where the switches clip in (both sides of the opening, across the clips) and at every screw
     clips = {}
     for ref, (x, y), (w, h) in want:

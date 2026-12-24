@@ -91,7 +91,7 @@ holes and openings, so they are interchangeable (same screws, same case).
   plate is 348 mm long). Print them with the **top face on the bed** (as exported), no supports, PLA or PETG,
   0.2 mm layers, 3 perimeters, 100 % infill (they are thin: about 35 g and 21 g). Where the switches clip in the
   plate is 1.5 mm thick; between the keys a grid of ribs makes it 4 mm thick, which makes it about as stiff as the
-  FR4 one. The two pieces meet along the key boundaries in the middle of the main block, with 0.2 mm between them so that
+  FR4 one (no ribs around the stabilizers: their feet and wires need the room). The two pieces meet along the key boundaries in the middle of the main block, with 0.2 mm between them so that
   the steps do not jam: each has its own ears, and once the switches are in, the switches and the PCB hold them
   together. Check that a switch clips in firmly before printing the whole plate: if it is loose, the printer
   over-extrudes or prints holes too large (the openings are 14.0 mm).
@@ -237,7 +237,8 @@ STL/STEP files:
 - **collisions**, with at least 0.3 mm of clearance: PCB, every component under the board with its height, hot-swap
   sockets, switch pins, stabilizer screws, plate, keys at rest and pressed;
 - **both plates**, FR4 and 3D-printed: an opening on every switch and stabilizer, the thickness where the switches clip
-  in (1.4–1.6 mm) and under the screws, the ribs clear of the PCB, the two printed halves going in without touching;
+  in (1.4–1.6 mm) and under the screws, the ribs clear of the PCB and of the stabilizers' feet and wires, the two
+  printed halves going in without touching;
 - **assembly**: the path the PCB, plate and top frame follow while they are lowered into place;
 - **ports**: a bulky USB-C plug (13 × 7.5 mm), a 3.5 mm plug up to 9 mm across, the LED visible from behind, BOOT
   hole clear to the button;
@@ -264,7 +265,9 @@ Before ordering 5 boards, it is wise to order 2.
   check that the keyboard still enumerates after a cold start with the cable plugged into the computer, and run it for
   a day.
 - **Plate openings for the stabilizers**: 7 × 16 mm, wider than the Cherry standard. In theory they work
-  with any screw-in stabilizer, but they have not been tested.
+  with any screw-in stabilizer, but they have not been tested. The ribs of the 3D-printed plate stay 0.5 mm away from
+  the feet and the wire of a Cherry stabilizer (checked against its 3D model); another make may be a little larger, so
+  lay the printed plate over the stabilizers before you push in the switches: it must not rest on them.
 - **Case tolerances** (0.5 mm around the keys and at the front and back of the PCB, 1 mm at its sides, 0.5 mm
   between the rear bosses and the PCB's 7.4 mm holes,
   0.6 mm around the plate's ears): they depend on the printer. That is why you should print a test corner

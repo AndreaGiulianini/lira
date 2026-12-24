@@ -31,7 +31,8 @@ INSERT = (3.2, 4.0)  # M2 heat-set insert (3 mm long, 3.2 mm hole) in the top fr
 #   * switch: 14 x 14 mm (MX spec)
 #   * PCB-mount (screw-in) stabilizer housing: 7 x 16 mm per side. This is the Cherry spec opening (6.65 x 12.3 mm +
 #     wire notches, see swillkb kb_builder) made symmetric and a bit larger, so it works whichever way the housing
-#     faces and has no slot narrower than 1 mm.
+#     faces and has no slot narrower than 1 mm. The feet and the wire, on the PCB around it, stay under a 1.6 mm plate;
+#     the ribs of the printed one leave them room (gen_plate_print.stabilizer_room).
 # All inner corners R0.5, so a 1 mm router bit can mill them.
 SWITCH = 14.0
 STAB = (7.0, 16.0)  # stabilizer opening, horizontal key: width (along x) x height

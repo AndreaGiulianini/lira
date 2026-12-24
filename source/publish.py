@@ -146,7 +146,7 @@ def write_readme(pieces):
 | | `laser-cut/plate.dxf` | laser cut in metal or plastic (1.5 mm aluminium or steel, POM…), e.g. JLCCNC sheet metal |
 | | `3d-print/plate-left.stl`, `plate-right.stl` | 3D printed (PLA/PETG) in two pieces, top face on the bed, no supports; 4 mm ribbed, 1.5 mm where the switches clip in |
 | `3-case-3d-print/` | {stl} | Case to print **without supports**: the top frames lying on their flat underside (the side the plate screws to), deck up: the STL files are exported tilted, as assembled, so use the slicer's “lay on face” on that flat underside, the bottom halves the way they sit on the desk. The same pieces for CAD are in `step/` |
-| | `fit-check.txt` | Result of the automatic fit check: PCB, parts, plate, keys, screws and ports against the printed pieces (see guide, §7) |
+| | `fit-check.txt` | Result of the automatic fit check: PCB, parts, plate, stabilizers, keys, screws and ports against the printed pieces (see guide, §7) |
 | `4-firmware/` | `lira.uf2` | Firmware: a new board shows up as the **RPI-RP2** drive as soon as it is plugged in: drag the file onto it. To update it later: fn + Esc, or hold BOOT (paperclip, underside) while plugging the cable in (see guide §4) |
 | | `vial.json`, `keyboard.toml` | Configuration (Vial reads it from the keyboard by itself; these are for reference only) |
 | `5-schematic-and-checks/` | `schematic.pdf` | Circuit diagram, for anyone who wants to review the circuit (also `schematic.svg`) |
