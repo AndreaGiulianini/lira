@@ -10,8 +10,9 @@ step rewrites the known timestamp fields to NEUTRAL_DATE at 00:00:00:
   * KiCad title-block date    (date "YYYY-MM-DD")
 
 Zip entries get a fixed entry time as well. Every replacement keeps the original length, so PDF
-cross-reference tables and binary layouts stay valid. The board, the schematic and the gerbers still get
-different bytes each time, because KiCad gives every object a random ID: the design in them is the same.
+cross-reference tables and binary layouts stay valid. Some files still get different bytes at every
+build, with the same design in them: the board, the schematic and the gerbers (KiCad gives every object a random
+ID) and the firmware (RMK puts a hash of the build time in it).
 
     python3 sanitize.py [--mtime] [root ...]      # default roots: build ../production
 """

@@ -74,7 +74,7 @@ RENDER_SAMPLES=16` for a quick draft). A full set takes about 10 minutes on an M
 | `firmware/patch_rmk.py` | RMK 0.9.0 with the three changes this board needs, explained in the file: the matrix waits for its long rows to settle, both after each column and after waking on a key, and the keyboard asks the computer for 100 mA |
 | `firmware/rmk/` | RMK project for the RP2040 (no bootloader to add: the RP2040's boot ROM takes the `.uf2` over USB) |
 | `publish.py` | Copies the finished files into `../production/` and writes its README |
-| `sanitize.py` | Pins the build timestamps in `build/` and `../production/` to a fixed instant, so a rebuild does not change every file just for its date (run by `make publish`). The board, the schematic and the gerbers still get different bytes each time, because KiCad gives every object a random ID: the design in them is the same |
+| `sanitize.py` | Pins the build timestamps in `build/` and `../production/` to a fixed instant, so a rebuild does not change every file just for its date (run by `make publish`). Some files still get different bytes at every build, with the same design in them: the board, the schematic and the gerbers, because KiCad gives every object a random ID, and the firmware, because RMK puts a hash of the build time in it |
 | `lib/` | Footprints and 3D models: [kiswitch](https://github.com/kiswitch/kiswitch) (CC-BY-SA 4.0; the hotswap socket and stabilizer models in `lib/3dmodels/`, found through `KICAD6_3RD_PARTY`) and components from LCSC |
 | `tools/` | [KeyV2](https://github.com/rsheldiii/KeyV2) (GPL-3.0, parametric keycaps, pinned commit 19f0d2f) |
 | `assets/` | Poly Haven CC0 assets of the desk scene (downloaded by `case/fetch_assets.py`) |
